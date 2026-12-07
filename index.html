@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alexia Vitória · Confeitaria artesanal</title>
+<meta name="description" content="Bolos e docinhos feitos à mão. Monte seu bolo e faça sua encomenda pelo WhatsApp.">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+/*
+VOICE: carinhoso e limpo, confeitaria artesanal
+IDEA: a vitrine da confeitaria — topo com o bolo, produtos, cardápio em abas e o pedido que vai pro WhatsApp
+PICTURE: bolo de chocolate grande no topo, fotos em cartões
+COLOUR and TYPE: creme, pêssego e chocolate; Cormorant nos títulos, Jost no texto, Allura só no "bolo!"
+LAYOUT: segue a referência da cliente; painel da dona em #painel, na mesma página
+*/
+/* Topo */
+.nav{position:sticky;top:0;z-index:20;background:rgba(253,246,241,.94);backdrop-filter:blur(12px);transition:box-shadow .2s}
+.nav.scrolled{box-shadow:0 1px 0 var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:18px;height:92px}
+.nav .logo img{height:80px}
+.links{display:flex;gap:4px;align-items:center;font-size:14.5px;margin:0 auto}
+.links a{text-decoration:none;padding:8px 16px;border-radius:999px;transition:background .15s}
+.links a:hover{background:var(--blush)}
+.links a.on{background:var(--ink);color:var(--bg)}
+.adm-link{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;text-decoration:none;color:var(--soft);padding:8px 12px;border-radius:999px;border:1px dashed var(--line)}
+.adm-link:hover{color:var(--ink);border-color:var(--rose)}
+.adm-link svg{width:16px;height:16px}
+@media(max-width:960px){.links{display:none}.nav .wrap{height:74px;justify-content:space-between}.nav .logo img{height:60px}.nav .btn-order span{display:none}.nav .btn-order{padding:11px 13px}}
+svg.i{width:20px;height:20px;flex:none}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#FDF6F1,#F7E6DA)}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;min-height:540px;position:relative}
+.hero h1{font-family:Corm,serif;font-weight:500;font-size:clamp(52px,7vw,86px);line-height:.95}
+.hero h1 .script{display:block;font-size:1.45em;line-height:.75;margin:6px 0 0 .45em}
+.hero p{font-size:17px;max-width:360px;margin:24px 0 30px}
+.hero-img{align-self:stretch;position:relative;margin-right:calc((100vw - min(1120px,100vw)) / -2 - 24px)}
+.hero-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24%);mask-image:linear-gradient(90deg,transparent 0,#000 24%)}
+.hearts{position:absolute;left:47%;top:16%;width:44px;opacity:.75}
+.wave{display:block;width:100%;height:48px;margin-top:-48px;position:relative}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr;min-height:0;padding-top:30px}.hero-img{height:320px;margin:24px -24px 0}.hero-img img{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 26%);mask-image:linear-gradient(180deg,transparent 0,#000 26%)}.hearts{display:none}}
+
+/* Seções */
+section.block{padding:64px 0}
+.title{display:flex;align-items:center;justify-content:center;gap:26px;margin-bottom:36px;text-align:center}
+.title:before,.title:after{content:"";flex:0 1 180px;height:1px;background:var(--rose)}
+.title h2{font-family:Corm,serif;font-weight:500;font-size:clamp(32px,4.4vw,46px);line-height:1;white-space:nowrap}
+@media(max-width:560px){.title{gap:14px}.title:before,.title:after{flex-basis:30px}}
+
+/* Produtos */
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px}
+.prod{background:var(--card);border-radius:20px;overflow:hidden;text-align:center;box-shadow:0 6px 18px rgba(74,42,28,.06);transition:transform .2s,box-shadow .2s;cursor:pointer;border:0;padding:0}
+.prod:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(74,42,28,.12)}
+.prod:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+.prod img{width:100%;aspect-ratio:6/5;object-fit:cover}
+.prod span{display:block;padding:15px 10px 17px;font-family:Corm,serif;font-weight:500;font-size:21px}
+@media(max-width:600px){.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.prod span{font-size:17px;padding:12px 6px 14px}}
+
+/* Cardápio em abas */
+.menu-box{background:var(--card);border-radius:28px;padding:30px clamp(18px,4vw,46px) 36px;max-width:880px;margin:0 auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
+.tab{border:1px solid var(--line);background:transparent;border-radius:999px;padding:10px 18px;font-size:15px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tab:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.pane{display:none;max-width:620px;margin:0 auto}
+.pane.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pane .sub{text-align:center;color:var(--soft);font-size:14px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}
+.row:last-child{border-bottom:0}
+.row img{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none}
+.row .n{flex:1;min-width:0}
+.row .n small{display:block;font-size:13.5px;color:var(--soft)}
+.row b{font-weight:500;white-space:nowrap}
+.flavors{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.flavors span{background:var(--bg);border-radius:999px;padding:9px 18px;font-size:16px}
+.pnote{text-align:center;font-size:14px;color:var(--soft);margin-top:16px}
+.dprices{display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.dprices div{background:var(--blush);border-radius:16px;padding:12px 24px;text-align:center;font-size:14px}
+.dprices strong{display:block;font-family:Corm,serif;font-weight:600;font-size:28px;line-height:1.1}
+.menu-cta{text-align:center;margin-top:26px}
+
+/* Monte seu pedido */
+.builder{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:30px;align-items:start}
+@media(max-width:900px){.builder{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--card);border-radius:22px;padding:22px;margin-bottom:14px}
+.step h4{font-family:Corm,serif;font-weight:600;font-size:24px;margin-bottom:2px}
+.step .hint{margin-bottom:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media(max-width:560px){.opts{grid-template-columns:1fr 1fr}.step{padding:18px 14px}}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt span{display:flex;flex-direction:column;background:#FFFBF8;border:1px solid var(--line);border-radius:14px;padding:11px 13px;cursor:pointer;transition:.15s;height:100%;font-size:15px}
+.opt span small{color:var(--soft);font-size:12.5px}
+.opt input:checked+span{border-color:var(--ink);background:var(--blush);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt input:disabled+span{opacity:.4;cursor:not-allowed}
+.opt input:focus-visible+span{outline:2px solid var(--rose);outline-offset:2px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#FFFBF8;flex:none}
+.stepper button{width:40px;height:40px;border:0;background:none;font-size:20px;cursor:pointer}
+.stepper button:hover{background:var(--blush)}
+.stepper output{min-width:60px;text-align:center;font-weight:500}
+.qlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.q{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#FFFBF8;border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px;font-size:15px}
+.q small{display:block;color:var(--soft);font-size:12.5px}
+.q .stepper output{min-width:40px}.q .stepper button{width:34px;height:34px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.summary{position:sticky;top:108px;background:var(--ink);color:var(--bg);border-radius:22px;padding:24px}
+.summary h4{font-family:Corm,serif;font-weight:500;font-size:30px;margin-bottom:10px}
+.summary ul{list-style:none;font-size:14.5px;border-top:1px solid rgba(255,255,255,.15)}
+.summary li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.summary li.sub{color:rgba(255,255,255,.65);font-size:13px;padding:5px 0}
+.summary li span:last-child{white-space:nowrap}
+.summary .empty{color:rgba(255,255,255,.55);padding:14px 0}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px}
+.total strong{font-family:Corm,serif;font-weight:600;font-size:36px}
+.summary .note2{font-size:12.5px;color:rgba(255,255,255,.65);margin-bottom:16px}
+.summary .btn{width:100%}
+.summary .err{color:#F5C7B5;font-size:13px;margin-top:10px;min-height:1em}
+
+/* Sobre */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:center}
+.about-img{margin-left:calc((100vw - min(1120px,100vw)) / -2 - 24px)}
+.about img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:0 24px 24px 0}
+.about h2{font-family:Corm,serif;font-weight:500;font-size:clamp(32px,4vw,44px);line-height:1.05;display:flex;align-items:center;gap:20px}
+.about h2:after{content:"";flex:1;max-width:130px;height:1px;background:var(--rose)}
+.about .lead{font-size:19px;margin:12px 0 8px}
+.about p.txt{color:var(--soft);max-width:440px;margin-bottom:22px}
+@media(max-width:860px){.about{grid-template-columns:1fr;gap:26px}.about-img{margin:0 -24px}.about img{border-radius:0}}
+
+/* Faixa de encomenda */
+.cta{display:flex;align-items:center;gap:26px;background:linear-gradient(90deg,#F7E1D3,#F3D6C5);border-radius:28px;padding:28px 38px}
+.cta svg.h{width:52px;height:56px;flex:none}
+.cta h3{font-family:Corm,serif;font-weight:600;font-size:30px;line-height:1.1}
+.cta p{font-size:14.5px;opacity:.85;margin-top:4px}
+.cta .txt{flex:1}
+@media(max-width:760px){.cta{flex-direction:column;text-align:center;padding:28px 20px}}
+
+/* Rodapé */
+footer{padding:36px 0 46px;text-align:center;font-size:14px}
+footer .line{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:10px}
+footer .line:before,footer .line:after{content:"";flex:0 1 220px;height:1px;background:var(--rose)}
+footer .adm-link{margin-top:14px}
+
+.wa-float{position:fixed;right:20px;bottom:20px;width:60px;height:60px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:30;transition:transform .15s}
+.wa-float:hover{transform:scale(1.06)}
+.wa-float svg{width:32px;height:32px}
+.no-wa{background:#FFF4D6;color:#6B5400;text-align:center;font-size:13.5px;padding:8px 16px}
+body.in-panel .wa-float,body.in-panel #noWa{display:none}
+
+/* ================= ÁREA DA CONFEITEIRA ================= */
+#painel{padding:28px 0 80px}
+#painel .wrap{max-width:920px}
+.p-top{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.p-top h1{flex:1;font-family:Corm,serif;font-weight:600;font-size:38px;line-height:1.05}
+.p-sub{color:var(--soft);margin-bottom:20px}
+.p-test{background:#FFF4D6;color:#6B5400;border-radius:16px;padding:12px 16px;font-size:13.5px;margin-bottom:18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ptabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.ptab{border:1px solid var(--line);background:transparent;border-radius:999px;padding:10px 18px;font-size:14.5px;cursor:pointer}
+.ptab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.toolbar .input{flex:1;min-width:180px}
+.ccard{background:#FFFBF8;border:1px solid var(--line);border-radius:22px;margin-bottom:16px;overflow:hidden}
+.chead{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;background:var(--card)}
+.chead img{width:54px;height:54px;border-radius:14px;object-fit:cover;flex:none}
+.chead .tx{flex:1;min-width:0}
+.chead .tx b{font-family:Corm,serif;font-weight:600;font-size:22px;display:block;line-height:1.1}
+.chead .tx small{font-size:12.5px;color:var(--soft)}
+.ccard.off .chead .tx,.ccard.off .chead img{opacity:.5}
+.irow{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-top:1px solid #F3E5DB}
+.irow img{width:44px;height:44px;border-radius:11px;object-fit:cover;flex:none}
+.irow .tx{flex:1;min-width:0}
+.irow .tx b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow .tx small{font-size:12.5px;color:var(--soft);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow.off .tx,.irow.off img{opacity:.45}
+.irow .pr{font-weight:500;font-size:14.5px;white-space:nowrap}
+.cfoot{padding:10px 14px;border-top:1px solid #F3E5DB}
+.mini{width:36px;height:36px;border:0;background:none;border-radius:10px;display:grid;place-items:center;cursor:pointer;color:var(--soft);flex:none}
+.mini:hover{background:var(--card);color:var(--ink)}
+.mini.del:hover{color:#B4442E}
+.mini:disabled{opacity:.2;cursor:default;background:none}
+.mini svg{width:18px;height:18px}
+.badge{font-size:11px;background:var(--line);color:var(--ink);padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;font-family:Jost;font-weight:400}
+.empty-p{padding:18px;text-align:center;color:var(--soft);font-size:14px;border-top:1px solid #F3E5DB}
+.cfg{background:#FFFBF8;border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:16px}
+.cfg h3{font-family:Corm,serif;font-weight:600;font-size:24px;margin-bottom:12px}
+.imgpick{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.imgpick img{width:96px;height:72px;border-radius:12px;object-fit:cover;background:var(--line)}
+.login{max-width:400px;margin:20px auto;background:#FFFBF8;border:1px solid var(--line);border-radius:22px;padding:26px}
+.login h2{font-family:Corm,serif;font-weight:600;font-size:30px;margin-bottom:4px}
+.perr{color:#B4442E;font-size:13.5px;min-height:1.2em;margin:4px 0 8px}
+dialog.modal{border:0;border-radius:22px;padding:0;width:min(480px,calc(100% - 28px));max-height:90vh;background:var(--bg);color:var(--ink)}
+dialog.modal::backdrop{background:rgba(42,24,16,.45)}
+.md{padding:24px}
+.md h3{font-family:Corm,serif;font-weight:600;font-size:28px;margin-bottom:14px}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.check{display:flex;gap:10px;align-items:center;font-size:14.5px;margin-bottom:14px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--ink)}
+select.input{appearance:auto}
+@media(max-width:640px){
+  .chead,.irow{flex-wrap:wrap;row-gap:4px;column-gap:2px}
+  .chead img,.irow img{margin-right:10px}
+  .mini{width:34px;height:34px}
+  .chead .tx{flex:1 1 calc(100% - 70px)}
+  .irow .tx{flex:1 1 calc(100% - 60px)}
+  .chead .tx + .mini{margin-left:auto}
+  .irow .pr{margin-left:0;margin-right:auto;font-size:14px}
+  .irow .pr:empty + .mini{margin-left:auto}
+  .p-top h1{font-size:32px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ======== PERSONALIDADE ======== */
+body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .16 0 0 0 0 .11 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.eyebrow{font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--rose);margin-bottom:14px;font-weight:500}
+.hero{background:radial-gradient(60% 80% at 85% 40%,#F3D3BF 0,transparent 70%),linear-gradient(180deg,#FDF6F1,#F8E9DF)}
+.hero h1 .script{position:relative;display:inline-block}
+.hero h1 .script .swash{position:absolute;left:4%;bottom:-.05em;width:92%;height:.3em}
+.hero h1 + p{margin-top:30px}
+.hero .wrap{min-height:600px}
+.hero-img{display:none}
+.hero-art{position:relative;height:500px;align-self:center}
+.blob-bg{position:absolute;inset:4% 0 0 8%;background:#EFC9B4;border-radius:58% 42% 52% 48%/48% 56% 44% 52%;transform:rotate(-8deg)}
+.frame{position:absolute;inset:0 4% 6% 12%;border-radius:52% 48% 46% 54%/54% 46% 54% 46%;overflow:hidden;box-shadow:0 30px 60px rgba(74,42,28,.25);border:8px solid #FFF8F3}
+.frame img{width:100%;height:100%;object-fit:cover}
+.dot{position:absolute;border-radius:50%;background:var(--rose)}
+.d1{width:14px;height:14px;right:2%;top:8%}.d2{width:8px;height:8px;right:10%;top:3%;background:#4A2A1C}.d3{width:10px;height:10px;left:6%;top:18%;background:#E7B7A3}
+.hearts{left:44%;top:12%}
+@media(max-width:860px){.hero .wrap{min-height:0}.hero-art{height:340px;margin:28px 0 10px}
+.ribbon{background:#4A2A1C;color:#F7E1D3;overflow:hidden;white-space:nowrap;transform:rotate(-1.2deg);margin:-14px -10px 10px;padding:12px 0;position:relative;z-index:2;box-shadow:0 10px 24px rgba(74,42,28,.18)}
+.ribbon .track{display:inline-flex;gap:26px;align-items:center;animation:marq 32s linear infinite;font-family:Corm,serif;font-size:22px;font-style:italic}
+.ribbon i{font-style:normal;color:#E7A994;font-size:14px}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+.title h2 i,.about h2 i{font-family:Allura,cursive;font-style:normal;font-weight:400;font-size:1.35em;line-height:.6;color:#8A4B3A;padding:0 .05em}
+.title:before,.title:after{background:none;border-top:1.5px dashed var(--rose);height:0}
+
+.prod{background:transparent;box-shadow:none;padding:12px 12px 0;position:relative}
+.prod img{border-radius:999px 999px 18px 18px;aspect-ratio:4/5;box-shadow:0 14px 30px rgba(74,42,28,.14);transition:transform .35s}
+.prod:hover{transform:none;box-shadow:none}
+.prod:hover img{transform:translateY(-6px) rotate(-1.5deg)}
+.prod span{font-family:Corm,serif;font-size:24px;padding:14px 6px 2px}
+.prod span:after{content:"ver opções →";display:block;font-family:Jost;font-size:12.5px;letter-spacing:.08em;color:var(--rose);margin-top:2px}
+.prod:nth-child(even) img{border-radius:18px 18px 999px 999px}
+
+.menu-box{position:relative;background:#FFFBF7;border:1px solid #F0D9CB;box-shadow:0 20px 50px rgba(74,42,28,.08);-webkit-mask:radial-gradient(9px at 50% 0,#0000 98%,#000) 50% 0/22px 100% repeat-x;mask:radial-gradient(9px at 50% 0,#0000 98%,#000) 50% 0/22px 100% repeat-x;padding-top:44px}
+.tab{background:#fff}
+.row .n{flex:0 1 auto}
+.row .dots{flex:1;border-bottom:2px dotted #DDBBAA;transform:translateY(-5px);min-width:20px}
+.row b{font-family:Corm,serif;font-weight:600;font-size:20px}
+.flavors span{background:#F8E6DA;border:1px dashed #E4C2B0}
+.dprices div{background:#4A2A1C;color:#F7E1D3}
+
+.step{background:#FFFBF7;border:1px solid #F0D9CB}
+.step h4{display:flex;align-items:center;gap:10px}
+.summary{overflow:visible;margin-top:26px}
+.summary:before{content:"";position:absolute;left:0;right:0;top:-24px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 26' preserveAspectRatio='none'%3E%3Cpath d='M0 26V14c14 0 14-10 30-10s12 16 26 16 14-14 32-14 16 10 30 10 18-12 34-12 14 18 30 18 16-16 32-16 14 8 28 8 16-12 32-12 18 14 32 14 12-6 14-6v20z' fill='%234A2A1C'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.summary h4{font-family:Allura,cursive;font-size:44px;font-weight:400;line-height:1}
+
+.about img{border-radius:0 200px 200px 0;box-shadow:0 24px 50px rgba(74,42,28,.18)}
+@media(max-width:860px){.about img{border-radius:0 0 120px 120px}}
+.cta{background:#F3D3BF;position:relative;overflow:hidden}
+.cta:after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:2px dashed rgba(74,42,28,.18)}
+
+footer{background:#4A2A1C;color:#F7E1D3;position:relative;margin-top:90px;padding:56px 0 46px}
+footer:before{content:"";position:absolute;left:0;right:0;top:-27px;height:28px;background:radial-gradient(circle at 28px 28px,#4A2A1C 27px,transparent 28px) 0 0/56px 28px repeat-x}
+footer .fname{font-size:54px;line-height:1;color:#F7E1D3}
+footer .ftag{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#E7B7A3;margin-top:6px}
+footer .fsinal{font-size:13.5px;color:#E9CDBD;margin-top:14px}
+footer .adm-link{color:#E9CDBD;border-color:rgba(247,225,211,.35)}
+footer .adm-link:hover{color:#fff;border-color:#fff}
+footer .line{display:none}
+@media(prefers-reduced-motion:reduce){.ribbon .track{animation:none}}
+html,body{overflow-x:clip}
+@media(max-width:560px){.eyebrow{letter-spacing:.2em;font-size:12px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3z"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 22"><path fill="none" stroke="currentColor" stroke-width="1.4" d="M12 20C5 14.5 1.5 11 1.5 6.8a5.2 5.2 0 0 1 10.5-1.6 5.2 5.2 0 0 1 10.5 1.6C22.5 11 19 14.5 12 20z"/></symbol>
+  <symbol id="edit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
+  <symbol id="del" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="eyeoff" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/></symbol>
+</svg>
+
+<div id="noWa" class="no-wa" hidden>WhatsApp da loja ainda não cadastrado — a dona pode cadastrar na <a href="#painel">Área da confeiteira</a>.</div>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a href="#" class="logo" aria-label="Alexia Vitória — início"><img src="img/logo.png" alt="Alexia Vitória · Confeitaria artesanal"></a>
+    <div class="links" id="links">
+      <a href="#" data-sec="inicio" class="on">Início</a>
+      <a href="#" data-sec="cardapio">Cardápio</a>
+      <a href="#" data-sec="monte">Monte seu bolo</a>
+      <a href="#" data-sec="sobre">Sobre</a>
+    </div>
+    <a href="#painel" class="adm-link"><svg><use href="#lock"/></svg>Área da confeiteira</a>
+    <a href="#" class="btn btn-pink btn-order" data-wa><svg class="i"><use href="#wa"/></svg><span>Fazer encomenda</span></a>
+  </div>
+</nav>
+
+<!-- ================= SITE ================= -->
+<div id="site">
+<header class="hero" id="inicio">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Confeitaria artesanal <svg class="i" style="width:15px;vertical-align:-2px"><use href="#heart"/></svg></p>
+      <h1>Monte seu <span class="script">bolo!<svg class="swash" viewBox="0 0 220 26" aria-hidden="true"><path d="M4 18C50 6 120 4 216 14" fill="none" stroke="#C98E7E" stroke-width="2.2" stroke-linecap="round"/><path d="M60 22c40-6 90-8 140-4" fill="none" stroke="#C98E7E" stroke-width="1.2" stroke-linecap="round" opacity=".6"/></svg></span></h1>
+      <p id="tagline"></p>
+      <a href="#" class="btn btn-pink" data-wa style="padding:15px 26px;font-size:16px"><svg class="i"><use href="#wa"/></svg>Falar no WhatsApp <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="hero-art">
+      <div class="blob-bg" aria-hidden="true"></div>
+      <div class="frame"><img id="heroImg" src="img/hero.jpg" alt="Bolo de chocolate decorado com morangos e trufas"></div>
+      <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+    </div>
+    <svg class="hearts" viewBox="0 0 46 60" fill="none" stroke="#9A6B58" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M18 26C9 19 3 14 3 8a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 6-4 11-9 18z" transform="rotate(-12 18 16)"/><path d="M33 56c-5-4-8-7-8-10a3.6 3.6 0 0 1 7.2-1.2 3.6 3.6 0 0 1 7.2 1.2c0 3-3 6-6.4 10z"/></svg>
+  </div>
+</header>
+<div class="ribbon" aria-hidden="true"><div class="track"><span>Bolos no capricho</span><i>♥</i><span>Docinhos de festa</span><i>♥</i><span>Encomendas pelo WhatsApp</span><i>♥</i><span>Feito à mão</span><i>♥</i><span>Bolos no capricho</span><i>♥</i><span>Docinhos de festa</span><i>♥</i><span>Encomendas pelo WhatsApp</span><i>♥</i><span>Feito à mão</span><i>♥</i></div></div>
+
+<section class="block" id="produtos" style="padding-top:36px">
+  <div class="wrap">
+    <div class="title"><h2>Nossos <i>produtos</i></h2></div>
+    <div class="products" id="products"></div>
+  </div>
+</section>
+
+<section class="block" id="cardapio" style="padding-top:12px">
+  <div class="wrap">
+    <div class="title"><h2>Nosso <i>cardápio</i></h2></div>
+    <div class="menu-box">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="panes"></div>
+      <div class="menu-cta"><a href="#" data-go-sec="monte" class="btn btn-ghost">Montar meu pedido</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="monte" style="padding-top:20px">
+  <div class="wrap">
+    <div class="title"><h2>Monte seu <i>pedido</i></h2></div>
+    <form class="builder" id="builder" novalidate>
+      <div id="steps"></div>
+      <aside class="summary" aria-live="polite">
+        <h4>Seu pedido</h4>
+        <ul id="sumList"></ul>
+        <div class="total"><span>Total estimado</span><strong id="sumTotal">R$ 0,00</strong></div>
+        <p class="note2" id="sumNote"></p>
+        <a class="btn btn-wa" id="sendBtn" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#wa"/></svg>Enviar pedido no WhatsApp</a>
+        <p class="err" id="sumErr"></p>
+      </aside>
+    </form>
+  </div>
+</section>
+
+<section class="block" id="sobre" style="padding-top:20px">
+  <div class="wrap about">
+    <div class="about-img"><img id="sobreImg" src="img/sobre.jpg" alt="Bolo de chocolate com raspas de chocolate branco"></div>
+    <div>
+      <h2>Sobre a <i>confeitaria</i></h2>
+      <p class="lead"><span id="sobreTitulo"></span> <svg class="i" style="width:18px;vertical-align:-2px"><use href="#heart"/></svg></p>
+      <p class="txt" id="sobreTxt"></p>
+      <a href="#" data-go-sec="cardapio" class="btn btn-ghost">Ver cardápio</a>
+    </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:8px">
+  <div class="wrap">
+    <div class="cta">
+      <svg class="h" viewBox="0 0 54 58" fill="none" stroke="#4A2A1C" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M27 50C13 39 4 31 4 20a11 11 0 0 1 23-5 11 11 0 0 1 23 5c0 11-9 19-23 30z"/><path d="M27 50c-3 3-8 5-12 6"/></svg>
+      <div class="txt"><h3>Faça sua encomenda!</h3><p>Fale diretamente comigo pelo WhatsApp e tire todas as suas dúvidas.</p></div>
+      <a href="#" class="btn btn-pink" data-wa style="padding:15px 26px"><svg class="i"><use href="#wa"/></svg>Chamar no WhatsApp <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="fname script" data-store>Alexia Vitória</div>
+  <div class="ftag">Confeitaria artesanal <svg class="i" style="width:16px;vertical-align:-3px"><use href="#heart"/></svg></div>
+  <div class="fsinal" id="sinal"></div>
+  <a href="#painel" class="adm-link"><svg><use href="#lock"/></svg>Área da confeiteira</a>
+</footer>
+
+<a href="#" class="wa-float" data-wa aria-label="Falar no WhatsApp"><svg><use href="#wa"/></svg></a>
+</div>
+
+<!-- ================= ÁREA DA CONFEITEIRA ================= -->
+<main id="painel" hidden>
+  <div class="wrap">
+    <div class="p-top"><h1>Área da confeiteira</h1><a href="#" class="btn btn-ghost btn-sm">← Ver o site</a><button class="btn btn-ghost btn-sm" id="logout" hidden>Sair</button></div>
+    <p class="p-sub">Cadastre, edite, oculte ou exclua categorias e itens. Tudo aparece no site na hora.</p>
+    <div class="p-test" id="pTest" hidden><span><b>Modo de teste:</b> as alterações ficam salvas só neste aparelho. Para valerem para todos os clientes, configure o Firebase (veja o LEIA-ME).</span><button class="btn btn-ghost btn-sm" id="resetLocal">Restaurar cardápio original</button></div>
+
+    <form class="login" id="loginForm" hidden>
+      <h2>Entrar</h2><p class="hint" style="margin-bottom:16px">Use o e-mail e a senha cadastrados no Firebase.</p>
+      <div class="field"><label for="lEmail">E-mail</label><input class="input" id="lEmail" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="lPass">Senha</label><input class="input" id="lPass" type="password" autocomplete="current-password" required></div>
+      <p class="perr" id="lErr"></p>
+      <button class="btn btn-pink" style="width:100%">Entrar</button>
+    </form>
+
+    <div id="pApp" hidden>
+      <div class="ptabs" role="tablist" id="ptabs">
+        <button class="ptab" role="tab" data-ptab="cardapio" aria-selected="true">Cardápio</button>
+        <button class="ptab" role="tab" data-ptab="loja" aria-selected="false">Loja e textos</button>
+        <button class="ptab" role="tab" data-ptab="regras" aria-selected="false">Preços e regras</button>
+      </div>
+      <div id="pBody"></div>
+    </div>
+  </div>
+
+  <dialog class="modal" id="catDlg"><form class="md" id="catForm" novalidate>
+    <h3 id="catTitle">Nova categoria</h3>
+    <div class="field"><label for="cName">Nome da categoria</label><input class="input" id="cName" maxlength="40" placeholder="Ex.: Bolos de pote"></div>
+    <div class="field"><label for="cKind">Como os itens são vendidos</label><select class="input" id="cKind"></select></div>
+    <div class="field"><label for="cDesc">Descrição curta <span class="hint">(opcional)</span></label><input class="input" id="cDesc" maxlength="100"></div>
+    <div class="field"><label>Foto do cartão</label><div class="imgpick"><img id="cImgPrev" alt=""><div><input type="file" id="cImg" accept="image/*" hidden><button type="button" class="btn btn-ghost btn-sm" id="cImgBtn">Escolher foto</button></div></div></div>
+    <label class="check"><input type="checkbox" id="cActive" checked> Mostrar no site</label>
+    <p class="perr" id="cErr"></p>
+    <div class="acts"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button type="submit" class="btn btn-pink" id="cSave">Salvar</button></div>
+  </form></dialog>
+
+  <dialog class="modal" id="itemDlg"><form class="md" id="itemForm" novalidate>
+    <h3 id="itemTitle">Novo item</h3>
+    <div class="field"><label for="iName">Nome</label><input class="input" id="iName" maxlength="60"></div>
+    <div class="field"><label for="iDesc">Descrição <span class="hint">(opcional)</span></label><input class="input" id="iDesc" maxlength="120"></div>
+    <div class="field" id="iPriceW"><label for="iPrice">Preço (R$) <span class="hint" id="iPriceHint"></span></label><input class="input" id="iPrice" inputmode="decimal" placeholder="0,00"></div>
+    <label class="check" id="iPerKgW"><input type="checkbox" id="iPerKg"> Cobrar por quilo do bolo</label>
+    <div class="field"><label>Foto <span class="hint">(opcional)</span></label><div class="imgpick"><img id="iImgPrev" alt=""><div><input type="file" id="iImg" accept="image/*" hidden><button type="button" class="btn btn-ghost btn-sm" id="iImgBtn">Escolher foto</button> <button type="button" class="btn btn-ghost btn-sm" id="iImgDel">Remover foto</button></div></div></div>
+    <label class="check"><input type="checkbox" id="iActive" checked> Mostrar no site</label>
+    <p class="perr" id="iErr"></p>
+    <div class="acts"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button type="submit" class="btn btn-pink" id="iSave">Salvar</button></div>
+  </form></dialog>
+
+  <dialog class="modal" id="askDlg"><form class="md" method="dialog"><h3 id="askMsg" style="font-size:24px"></h3><p class="hint" id="askSub"></p><div class="acts"><button class="btn btn-ghost" value="no">Cancelar</button><button class="btn btn-pink" value="yes">Confirmar</button></div></form></dialog>
+</main>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

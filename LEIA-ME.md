@@ -1,0 +1,69 @@
+# Site Aléxia Vitória — Bolos & docinhos
+
+## O que tem no site
+
+- **O site** (para os clientes): topo com o bolo, *Nossos Produtos*, cardápio em abas, *Monte seu pedido* (calcula o valor e envia o pedido pronto para o WhatsApp), *Sobre a Confeitaria* e o botão do WhatsApp.
+- **A Área da confeiteira** (link “Área da confeiteira” no menu do topo e no rodapé, ou `seu-site/#painel`), com cadastro completo:
+  - **Categorias:** criar (ex.: “Bolos de pote”), editar nome, foto e tipo, ocultar, mudar a ordem e excluir.
+  - **Itens:** adicionar, editar (nome, descrição, preço, foto), ocultar, mudar a ordem, excluir e buscar.
+  - **Loja e textos:** nome, WhatsApp, frase do topo, fotos do topo e do “Sobre”, textos e avisos.
+  - **Preços e regras:** preço dos docinhos, de quanto em quanto, máximo de recheios e peso mínimo do bolo.
+
+Tipos de categoria: *massa* (preço por kg, o cliente escolhe uma), *recheio* (sem preço), *adicional* (preço fixo ou por kg), *docinhos* (preço pela quantidade total) e *produto por unidade* (preço por unidade, com quantidade).
+
+---
+
+## 1. Configurar o Firebase (uma vez só, grátis)
+
+O Firebase é o "banco de dados" do Google que guarda o seu cardápio. Sem ele, o site funciona só em **modo de teste**: as mudanças ficam salvas apenas no aparelho onde foram feitas.
+
+1. Entre em **https://console.firebase.google.com** com uma conta Google e clique em **Criar projeto**. Use um nome como `alexia-vitoria`. Pode desativar o Google Analytics.
+2. No menu da esquerda, vá em **Criação → Firestore Database → Criar banco de dados**:
+   - escolha **modo de produção**;
+   - escolha a região `southamerica-east1` (São Paulo).
+3. Ainda no Firestore, abra a aba **Regras**. Apague o que estiver lá, cole o conteúdo do arquivo `firestore.rules` e clique em **Publicar**.
+4. No menu, vá em **Criação → Authentication → Vamos começar**. Ative **E-mail/senha**.
+5. Ainda em Authentication, abra a aba **Usuários** e clique em **Adicionar usuário**. Coloque o **seu e-mail e uma senha**: é com eles que você vai entrar no painel.
+6. Clique na engrenagem ⚙️ → **Configurações do projeto**. Desça até **Seus apps** e clique no ícone **`</>`** (Web). Dê um nome e clique em **Registrar app**.
+7. Vai aparecer um bloco `const firebaseConfig = { ... }`. Copie os valores para o arquivo **`firebase-config.js`**, cada um no seu lugar (`apiKey`, `authDomain` e os outros).
+
+## 2. Colocar o site no ar (grátis)
+
+1. Abra **https://app.netlify.com/drop**. Pode criar a conta grátis com o Google.
+2. **Arraste a pasta `site-alexia` inteira** para a página.
+3. Em segundos ele te dá um endereço, tipo `alexia-vitoria.netlify.app`. Dá para trocar o nome em *Site configuration → Change site name*.
+4. Volte no Firebase em **Authentication → Configurações → Domínios autorizados → Adicionar domínio** e cole esse endereço (sem `https://`).
+
+Para atualizar o site depois, se mudar algum arquivo: no Netlify, abra **Deploys** e arraste a pasta de novo.
+**Para mudar o cardápio, não precisa mexer em arquivo nenhum:** é tudo pelo painel.
+
+## 3. Primeiro acesso
+
+1. Abra `seu-endereco.netlify.app/#painel` (ou toque no lápis no topo do site) e entre com o e-mail e a senha do passo 1.5.
+2. O cardápio atual é carregado automaticamente.
+3. Vá em **Configurações** e coloque o seu **WhatsApp com DDD**.
+4. Pronto! Agora é só divulgar o link.
+
+---
+
+## Como funciona o pedido
+
+1. O cliente escolhe massa, peso, recheios, adicionais e docinhos.
+2. O site mostra o total estimado.
+3. Ao clicar em **Enviar pedido no WhatsApp**, abre uma conversa com você já com o pedido escrito, por exemplo:
+
+```
+Olá, Aléxia Vitória! Gostaria de fazer uma encomenda 🎂
+*Nome:* Maria
+*Data:* 20/12/2026
+• Bolo de chocolate · 1,5 kg — R$ 120,00
+• Recheio: Ninho + Brigadeiro
+• Frutas — R$ 10,00
+• 50 docinhos (R$ 1,00/un) — R$ 50,00
+*Total estimado:* R$ 180,00
+```
+
+**Regras de preço usadas:**
+- O bolo custa o preço da massa × o peso.
+- Frutas e Nutella somam o valor fixo. Se quiser cobrar por quilo, edite o item e marque **"Cobrar por quilo do bolo"**.
+- Docinhos custam R$ 1,00 a unidade até 99, e R$ 0,85 a partir de 100 (o cento). Os dois preços podem ser mudados em Configurações.
