@@ -470,7 +470,6 @@ body.in-panel .nav{display:none}
   .cadd{flex:none;margin:0;padding:8px 14px}
 }
 @media(min-width:901px){.p-side .p-nav{justify-content:flex-start;margin-top:10px}.p-side .p-nav .p-site{margin-top:18px}}
-.summary{border-top-left-radius:0;border-top-right-radius:0}
 /* ======== CARDÁPIO · VITRINE (opção 1) ======== */
 .vit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;max-width:1080px;margin:0 auto}
 .vcard{background:#FFFBF7;border:1px solid #F0D9CB;border-radius:28px;overflow:hidden;box-shadow:0 16px 40px rgba(74,42,28,.07);display:grid;grid-template-columns:40% minmax(0,1fr);transition:box-shadow .6s,border-color .6s}
@@ -499,6 +498,10 @@ body.in-panel .nav{display:none}
 dialog.modal{margin:auto;position:fixed;inset:0}
 .p-shell.locked .p-main{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px 16px}
 .p-shell.locked .login{margin:0;width:100%}
+.wiz{grid-template-areas:"prog ." "main side";row-gap:0}
+.wiz-progress{grid-area:prog}.wiz-main{grid-area:main}.wiz .summary{grid-area:side;margin-top:0;border-radius:26px}
+.wiz .summary:before{display:none}
+@media(max-width:900px){.wiz{grid-template-areas:"prog" "main"}}
 </style>
 </head>
 <body>
@@ -576,8 +579,8 @@ dialog.modal{margin:auto;position:fixed;inset:0}
   <div class="wrap">
     <div class="title"><h2>Monte seu <i>pedido</i></h2></div>
     <form class="wiz" id="builder" novalidate>
+      <ol class="wiz-progress" id="wizProgress" aria-label="Etapas do pedido"></ol>
       <div class="wiz-main">
-        <ol class="wiz-progress" id="wizProgress" aria-label="Etapas do pedido"></ol>
         <div class="wiz-card">
           <div id="steps"></div>
           <div class="wiz-nav">
