@@ -58,12 +58,14 @@ function renderMenu(shown) {
     if (c.kind === 'adicional') return rows(l) + (S.avisoAdereços ? `<p class="mnote">${esc(S.avisoAdereços)}</p>` : '');
     return rows(l);
   };
-  $('#menuSheet').innerHTML = shown.map(c => `<article class="mcat" id="m-${esc(c.id)}">
-      <div class="mcat-h"><img src="${esc(c.img)}" alt="" loading="lazy"><h3>${esc(c.name)}<small>${esc(sub(c))}</small></h3></div>
-      <div class="mcat-rule"></div>${body(c)}</article>`).join('');
+  $('#menuSheet').innerHTML = shown.map(c => `<article class="vcard" id="m-${esc(c.id)}">
+      <div class="ph"><img src="${esc(menuImgOf(c))}" alt="" loading="lazy"></div>
+      <div class="tx"><div class="hd"><h3>${esc(c.name)}</h3><small>${esc(sub(c))}</small></div>${body(c)}</div></article>`).join('');
   $('#msFoot').textContent = S.avisoSinal || '';
 }
 
+const MENU_IMG = { massas: 'img/menu-massas.jpg', recheios: 'img/menu-recheios.jpg', docinhos: 'img/menu-docinhos.jpg', adicionais: 'img/menu-frutas.jpg' };
+const menuImgOf = c => c.menuImg || MENU_IMG[c.id] || c.img;
 function showCat(id) {
   const el = document.getElementById('m-' + id); if (!el) return;
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -388,6 +390,7 @@ function openCat(c) {
   $('#cTipo').value = c ? tipoOf(c) : (tiposAll()[0]?.id || '');
   $('#cDesc').value = c?.desc || '';
   $('#cImgPrev').src = c?.img || 'img/cat-massas.jpg';
+  $('#cMenuPrev').src = c ? menuImgOf(c) : 'img/cat-massas.jpg'; pendingMenuImg = undefined;
   $('#cActive').checked = c ? c.active !== false : true;
   $('#cErr').textContent = '';
   $('#catDlg').showModal();
@@ -398,6 +401,7 @@ async function submitCat(e) {
   if (!name) return ($('#cErr').textContent = 'Dê um nome para a categoria.');
   const c = { ...(editCat || { order: cats.length ? Math.max(...cats.map(x => x.order ?? 0)) + 1 : 0, img: 'img/cat-massas.jpg' }), name, kind: $('#cKind').value, tipo: $('#cTipo').value, desc: $('#cDesc').value.trim(), active: $('#cActive').checked };
   if (pendingImg) c.img = pendingImg;
+  if (pendingMenuImg) c.menuImg = pendingMenuImg;
   $('#cSave').disabled = true;
   try { await saveCategory(c); const k = cats.findIndex(x => x.id === c.id); if (k >= 0) cats[k] = c; else cats.push(c); $('#catDlg').close(); selCat = c.id; refresh(); toast(editCat ? 'Categoria atualizada' : 'Categoria criada'); }
   catch (err) { console.error(err); $('#cErr').textContent = 'Não foi possível salvar. Verifique a internet.'; }
@@ -510,7 +514,7 @@ function ruleDesc(r) {
   return [RULES[r.kind]?.label, v, 'vale para: ' + (r.tipo && r.tipo !== 'todos' ? tipoName(r.tipo) : 'todos os pedidos'), r.kind === 'aviso' ? r.text : ''].filter(Boolean).join(' · ');
 }
 // ---- Tipos de pedido ----
-let editTipo = null, editRule = null;
+let editTipo = null, editRule = null, pendingMenuImg;
 function renderTipos() {
   const ts = tiposAll();
   $('#pBody').innerHTML = `<div class="cfg"><h3>O que o cliente pode encomendar</h3>
@@ -627,6 +631,8 @@ function bindPanel() {
   $('#tipoForm').addEventListener('submit', submitTipo);
   $('#ruleForm').addEventListener('submit', submitRule);
   $('#gKind').addEventListener('change', ruleKindUI);
+  $('#cMenuBtn').onclick = () => $('#cMenu').click();
+  $('#cMenu').onchange = async e => { const f = e.target.files[0]; if (!f) return; pendingMenuImg = await resizeImage(f, 700); $('#cMenuPrev').src = pendingMenuImg; e.target.value = ''; };
   $('#tImgBtn').onclick = () => $('#tImg').click();
   $('#tImg').onchange = async e => { const f = e.target.files[0]; if (!f) return; pendingImg = await resizeImage(f, 600); $('#tImgPrev').src = pendingImg; e.target.value = ''; };
   $$('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
