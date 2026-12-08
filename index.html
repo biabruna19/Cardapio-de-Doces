@@ -502,6 +502,14 @@ dialog.modal{margin:auto;position:fixed;inset:0}
 .wiz-progress{grid-area:prog}.wiz-main{grid-area:main}.wiz .summary{grid-area:side;margin-top:0;border-radius:26px}
 .wiz .summary:before{display:none}
 @media(max-width:900px){.wiz{grid-template-areas:"prog" "main"}}
+/* ======== ajustes só no celular ======== */
+@media(max-width:860px){
+  .nav .btn-order{display:none}
+  .hero-cta{display:none}
+  .hero{background:linear-gradient(180deg,#FDF6F1 0%,#FBF0E9 100%)}
+  .hero .blob-bg{background:#F6E1D4}
+  .hero p{margin-bottom:6px}
+}
 </style>
 </head>
 <body>
@@ -547,7 +555,7 @@ dialog.modal{margin:auto;position:fixed;inset:0}
       <p class="eyebrow">Confeitaria artesanal <svg class="i" style="width:15px;vertical-align:-2px"><use href="#heart"/></svg></p>
       <h1>Monte seu <span class="script">bolo!<svg class="swash" viewBox="0 0 220 26" aria-hidden="true"><path d="M4 18C50 6 120 4 216 14" fill="none" stroke="#C98E7E" stroke-width="2.2" stroke-linecap="round"/><path d="M60 22c40-6 90-8 140-4" fill="none" stroke="#C98E7E" stroke-width="1.2" stroke-linecap="round" opacity=".6"/></svg></span></h1>
       <p id="tagline"></p>
-      <a href="#" data-go-sec="cardapio" class="btn btn-ghost" style="padding:14px 26px;font-size:16px">Ver o cardápio <span aria-hidden="true">↓</span></a>
+      <a href="#" data-go-sec="cardapio" class="btn btn-ghost hero-cta" style="padding:14px 26px;font-size:16px">Ver o cardápio <span aria-hidden="true">↓</span></a>
     </div>
     <div class="hero-art">
       <div class="blob-bg" aria-hidden="true"></div>
