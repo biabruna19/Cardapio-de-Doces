@@ -210,7 +210,7 @@ select.input{appearance:auto}
   .irow .pr:empty + .mini{margin-left:auto}
   .p-top h1{font-size:32px}
 }
-@media(prefers-reduced-motion:reduce){*:not(#track){animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){*:not(#track):not(.wv>use){animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 /* ======== PERSONALIDADE ======== */
 body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .16 0 0 0 0 .11 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -258,7 +258,7 @@ body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg 
 .step{background:#FFFBF7;border:1px solid #F0D9CB}
 .step h4{display:flex;align-items:center;gap:10px}
 .summary{overflow:visible;margin-top:26px}
-.summary:before{content:"";position:absolute;left:0;right:0;top:-24px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 26' preserveAspectRatio='none'%3E%3Cpath d='M0 26V14c14 0 14-10 30-10s12 16 26 16 14-14 32-14 16 10 30 10 18-12 34-12 14 18 30 18 16-16 32-16 14 8 28 8 16-12 32-12 18 14 32 14 12-6 14-6v20z' fill='%234A2A1C'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.summary:before{content:"";position:absolute;left:0;right:0;top:-38px;height:40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V20C40 6 84 4 124 15S204 36 252 23 306 5 340 13V40Z' fill='%238A4B3A' fill-opacity='.45'/%3E%3Cpath d='M0 40V28C32 17 72 13 112 21S192 37 242 28 308 13 340 21V40Z' fill='%234A2A1C'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .summary h4{font-family:Allura,cursive;font-size:44px;font-weight:400;line-height:1}
 
 .about img{border-radius:0 200px 200px 0;box-shadow:0 24px 50px rgba(74,42,28,.18)}
@@ -266,8 +266,16 @@ body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg 
 .cta{background:#F3D3BF;position:relative;overflow:hidden}
 .cta:after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:2px dashed rgba(74,42,28,.18)}
 
-footer{background:#4A2A1C;color:#F7E1D3;position:relative;margin-top:90px;padding:56px 0 46px}
-footer:before{content:"";position:absolute;left:0;right:0;top:-27px;height:28px;background:radial-gradient(circle at 28px 28px,#4A2A1C 27px,transparent 28px) 0 0/56px 28px repeat-x}
+footer{background:#4A2A1C;color:#F7E1D3;position:relative;margin-top:150px;padding:30px 0 46px}
+footer .waves{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:120px;display:block}
+footer .wv>use{animation:wave 26s cubic-bezier(.55,.5,.45,.5) infinite}
+footer .wv>use:nth-child(1){animation-delay:-2s;animation-duration:9s}
+footer .wv>use:nth-child(2){animation-delay:-3s;animation-duration:12s}
+footer .wv>use:nth-child(3){animation-delay:-4s;animation-duration:16s}
+footer .wv>use:nth-child(4){animation-delay:-5s;animation-duration:22s}
+@keyframes wave{0%{transform:translate3d(-90px,0,0)}100%{transform:translate3d(85px,0,0)}}
+@media(max-width:600px){footer .waves{height:70px}footer{margin-top:100px}}
+footer:before{display:none;content:"";position:absolute;left:0;right:0;top:-27px;height:28px;background:radial-gradient(circle at 28px 28px,#4A2A1C 27px,transparent 28px) 0 0/56px 28px repeat-x}
 footer .fname{font-size:54px;line-height:1;color:#F7E1D3}
 footer .ftag{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#E7B7A3;margin-top:6px}
 footer .fsinal{font-size:13.5px;color:#E9CDBD;margin-top:14px}
@@ -390,6 +398,11 @@ body.in-panel .owner-pill{display:none}
 @media(max-width:900px){.wiz .summary{display:none}.wiz-nav{position:sticky;bottom:0;z-index:5;box-shadow:0 -8px 20px rgba(74,42,28,.08)}.wiz-nav .btn{padding:12px 16px;font-size:14px}}
 
 /* ================= NOVA ÁREA DA CONFEITEIRA ================= */
+@media(min-width:901px){.p-nav{justify-content:center}.p-site{margin-top:14px;border-top:1px solid rgba(247,225,211,.12);border-radius:0 0 14px 14px}.p-logo{margin-bottom:0}}
+.rtag{display:inline-block;font-size:11px;background:#F8E6DA;border-radius:99px;padding:1px 8px;margin-left:6px;color:var(--ink)}
+#optRules{margin-bottom:16px}
+.avisos{list-style:none;margin:0 0 16px;font-size:13.5px;color:var(--soft)}
+.avisos li:before{content:"♥ ";color:#E2A893}
 body.in-panel .nav{display:none}
 .ptab .sm{display:none}
 #painel{padding:0;min-height:100vh}
@@ -456,6 +469,8 @@ body.in-panel .nav{display:none}
   .cbtn b{max-width:140px}
   .cadd{flex:none;margin:0;padding:8px 14px}
 }
+@media(min-width:901px){.p-side .p-nav{justify-content:center}.p-side .p-nav .p-site{margin-top:18px}}
+.summary{border-top-left-radius:0;border-top-right-radius:0}
 </style>
 </head>
 <body>
@@ -474,6 +489,7 @@ body.in-panel .nav{display:none}
   <symbol id="i-rules" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2" fill="#FFFBF7" stroke="currentColor" stroke-width="1.7"/><circle cx="15" cy="12" r="2" fill="#FFFBF7" stroke="currentColor" stroke-width="1.7"/><circle cx="8" cy="17" r="2" fill="#FFFBF7" stroke="currentColor" stroke-width="1.7"/></symbol>
   <symbol id="i-eye2" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-tipos" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 9h16v10H4zM3 9l2-4h14l2 4M12 9v10"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 </svg>
 
@@ -571,6 +587,8 @@ body.in-panel .nav{display:none}
 </section>
 
 <footer>
+  <svg class="waves" viewBox="0 24 150 28" preserveAspectRatio="none" aria-hidden="true"><defs><path id="gw" d="M-160 44c30 0 58-18 88-18s58 18 88 18 58-18 88-18 58 18 88 18v44h-352z"/></defs>
+    <g class="wv"><use href="#gw" x="48" y="0" fill="rgba(201,142,126,.45)"/><use href="#gw" x="48" y="3" fill="rgba(176,104,70,.45)"/><use href="#gw" x="48" y="5" fill="rgba(107,65,48,.65)"/><use href="#gw" x="48" y="7" fill="#4A2A1C"/></g></svg>
   <div class="fname script" data-store>Alexia Vitória</div>
   <div class="ftag">Confeitaria artesanal <svg class="i" style="width:16px;vertical-align:-3px"><use href="#heart"/></svg></div>
   <div class="fsinal" id="sinal"></div>
@@ -586,6 +604,7 @@ body.in-panel .nav{display:none}
       <img class="p-logo" src="img/logo.png" alt="Alexia Vitória">
       <nav class="p-nav" id="ptabs" role="tablist">
         <button class="ptab" role="tab" data-ptab="cardapio" aria-selected="true"><svg><use href="#i-menu"/></svg><span>Cardápio</span></button>
+        <button class="ptab" role="tab" data-ptab="tipos" aria-selected="false"><svg><use href="#i-tipos"/></svg><span class="lg">Tipos de pedido</span><span class="sm">Tipos</span></button>
         <button class="ptab" role="tab" data-ptab="loja" aria-selected="false"><svg><use href="#i-store"/></svg><span class="lg">Loja e textos</span><span class="sm">Loja</span></button>
         <button class="ptab" role="tab" data-ptab="regras" aria-selected="false"><svg><use href="#i-rules"/></svg><span class="lg">Preços e regras</span><span class="sm">Preços</span></button>
         <a class="ptab p-site" href="#"><svg><use href="#i-eye2"/></svg><span class="lg">Ver site</span><span class="sm">Site</span></a>
@@ -619,6 +638,7 @@ body.in-panel .nav{display:none}
   <dialog class="modal" id="catDlg"><form class="md" id="catForm" novalidate>
     <h3 id="catTitle">Nova categoria</h3>
     <div class="field"><label for="cName">Nome da categoria</label><input class="input" id="cName" maxlength="40" placeholder="Ex.: Bolos de pote"></div>
+    <div class="field"><label for="cTipo">Tipo de pedido</label><select class="input" id="cTipo"></select></div>
     <div class="field"><label for="cKind">Como os itens são vendidos</label><select class="input" id="cKind"></select></div>
     <div class="field"><label for="cDesc">Descrição curta <span class="hint">(opcional)</span></label><input class="input" id="cDesc" maxlength="100"></div>
     <div class="field"><label>Foto do cartão</label><div class="imgpick"><img id="cImgPrev" alt=""><div><input type="file" id="cImg" accept="image/*" hidden><button type="button" class="btn btn-ghost btn-sm" id="cImgBtn">Escolher foto</button></div></div></div>
@@ -637,6 +657,29 @@ body.in-panel .nav{display:none}
     <label class="check"><input type="checkbox" id="iActive" checked> Mostrar no site</label>
     <p class="perr" id="iErr"></p>
     <div class="acts"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button type="submit" class="btn btn-pink" id="iSave">Salvar</button></div>
+  </form></dialog>
+
+  <dialog class="modal" id="tipoDlg"><form class="md" id="tipoForm" novalidate>
+    <h3 id="tTitle">Novo tipo de pedido</h3>
+    <div class="field"><label for="tName">Nome</label><input class="input" id="tName" maxlength="40" placeholder="Ex.: Kit festa, Bolo de pote"></div>
+    <div class="field"><label for="tDesc">Frase curta <span class="hint">(opcional)</span></label><input class="input" id="tDesc" maxlength="80"></div>
+    <div class="field"><label>Foto</label><div class="imgpick"><img id="tImgPrev" alt=""><div><input type="file" id="tImg" accept="image/*" hidden><button type="button" class="btn btn-ghost btn-sm" id="tImgBtn">Escolher foto</button></div></div></div>
+    <label class="check"><input type="checkbox" id="tActive" checked> Mostrar no site</label>
+    <p class="perr" id="tErr"></p>
+    <div class="acts"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button type="submit" class="btn btn-pink" id="tSave">Salvar</button></div>
+  </form></dialog>
+
+  <dialog class="modal" id="ruleDlg"><form class="md" id="ruleForm" novalidate>
+    <h3 id="gTitle">Nova regra</h3>
+    <div class="field"><label for="gKind">Tipo de regra</label><select class="input" id="gKind"></select></div>
+    <div class="field"><label for="gName">Nome</label><input class="input" id="gName" maxlength="50" placeholder="Ex.: Entrega, Topo de bolo"></div>
+    <div class="field" id="gValW"><label for="gVal" id="gValLabel">Valor</label><input class="input" id="gVal" inputmode="decimal" placeholder="0,00"></div>
+    <div class="field"><label for="gText" id="gTextLabel">Descrição <span class="hint">(opcional)</span></label><input class="input" id="gText" maxlength="160"></div>
+    <div class="field"><label for="gTipo">Vale para</label><select class="input" id="gTipo"></select></div>
+    <label class="check" id="gOptW"><input type="checkbox" id="gOpt"> O cliente escolhe se quer (opcional)</label>
+    <label class="check"><input type="checkbox" id="gActive" checked> Regra ativa</label>
+    <p class="perr" id="gErr"></p>
+    <div class="acts"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button type="submit" class="btn btn-pink" id="gSave">Salvar</button></div>
   </form></dialog>
 
   <dialog class="modal" id="askDlg"><form class="md" method="dialog"><h3 id="askMsg" style="font-size:24px"></h3><p class="hint" id="askSub"></p><div class="acts"><button class="btn btn-ghost" value="no">Cancelar</button><button class="btn btn-pink" value="yes">Confirmar</button></div></form></dialog>

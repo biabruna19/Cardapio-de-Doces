@@ -3,7 +3,7 @@ import { MODE, KINDS, loadData, saveItem, deleteItem, saveCategory, deleteCatego
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 let S, cats, items;
-const state = { massa: null, kg: 1, rec: [], adic: [], qty: {}, step: 0 };
+const state = { massa: null, kg: 1, rec: [], adic: [], qty: {}, step: 0, tipos: [], opt: [] };
 
 // ---------- utilidades ----------
 const activeCats = () => cats.filter(c => c.active !== false).sort(byOrder);
@@ -71,31 +71,57 @@ function showCat(id) {
   setTimeout(() => el.classList.remove('flash'), 1600);
 }
 
+// ---------- Tipos de pedido ----------
+const tiposAll = () => [...(S.tipos || [])].sort(byOrder);
+const tipoOf = c => {
+  if (!c) return null; const ts = tiposAll();
+  if (c.tipo && ts.some(t => t.id === c.tipo)) return c.tipo;
+  const want = ['massa', 'recheio', 'adicional'].includes(c.kind) ? 'bolo' : 'docinhos';
+  return (ts.find(t => t.id === want) || ts[0])?.id || null;
+};
+const tipoName = id => tiposAll().find(t => t.id === id)?.name || '';
+const catsOfTipo = tid => activeCats().filter(c => tipoOf(c) === tid && itemsOf(c.id).length);
+const shopTipos = () => tiposAll().filter(t => t.active !== false && catsOfTipo(t.id).length);
+const selItem = it => !!it && state.tipos.includes(tipoOf(catOf(it.catId)));
+const RULES = {
+  taxa: { label: 'Taxa fixa (soma ao pedido)', val: 'Valor (R$)', opt: true },
+  porkg: { label: 'Taxa por kg do bolo', val: 'Valor por kg (R$)', opt: true },
+  desconto: { label: 'Desconto em porcentagem', val: 'Desconto (%)' },
+  minimo: { label: 'Valor mínimo do pedido', val: 'Valor mínimo (R$)' },
+  aviso: { label: 'Aviso (só um texto)' },
+};
+
 // ---------- Pedido em etapas ----------
 let STEPS = [];
-function stepList() { return STEPS.filter(s => !s.needsMassa || state.massa); }
+function stepList() { return STEPS.filter(s => !s.tipo || state.tipos.includes(s.tipo)); }
 
 function renderBuilder() {
   const curKey = STEPS.length ? stepList()[state.step]?.key : null;
   STEPS = [];
   const choice = (type, name, i, sub, checked, photo) => `<label class="choice ${photo ? 'photo' : ''}"><input type="${type}" name="${name}" value="${i.id}" ${checked ? 'checked' : ''}><span>${photo ? `<img src="${esc(i.img || catOf(i.catId)?.img || '')}" alt="" loading="lazy">` : ''}<b style="font-weight:500">${esc(i.name)}</b>${sub ? `<small>${sub}</small>` : ''}</span></label>`;
   const qcard = (i, sub, n) => `<div class="qcard ${state.qty[i.id] ? 'has' : ''}" data-qc="${i.id}"><span>${esc(i.name)}${sub ? `<small>${sub}</small>` : ''}</span><div class="stepper"><button type="button" data-q="${i.id}" data-d="-${n}" aria-label="Menos ${esc(i.name)}">−</button><output id="q-${i.id}">${state.qty[i.id] || 0}</output><button type="button" data-q="${i.id}" data-d="${n}" aria-label="Mais ${esc(i.name)}">+</button></div></div>`;
-  const massas = itemsByKind('massa');
-  if (massas.length) STEPS.push({ key: 'massa', short: 'Massa', title: 'Escolha a massa', hint: 'Valor por quilo. Se quiser só docinhos ou outros produtos, é só continuar sem escolher.',
-    html: `<div class="choices">${massas.map(i => choice('radio', 'massa', i, priceLabel(i), state.massa === i.id, !!i.img)).join('')}</div>
-      <div class="kgbox"><div><b>Tamanho do bolo</b><small class="hint">de ${fmtKg(kgMin())} a ${fmtKg(kgMax())}</small></div><div class="stepper"><button type="button" data-kg="-1" aria-label="Diminuir peso">−</button><output id="kg">${fmtKg(state.kg)}</output><button type="button" data-kg="1" aria-label="Aumentar peso">+</button></div></div>` });
-  const rec = itemsByKind('recheio');
-  if (rec.length) STEPS.push({ key: 'rec', short: 'Recheio', needsMassa: true, title: 'Escolha os recheios', hint: `Até ${S.maxRecheios} sabores.`,
-    html: `<div class="choices">${rec.map(i => choice('checkbox', 'rec', i, '', state.rec.includes(i.id))).join('')}</div>` });
-  const adic = itemsByKind('adicional');
-  if (adic.length) STEPS.push({ key: 'adic', short: 'Decoração', needsMassa: true, title: 'Frutas e decoração', hint: 'Opcional. ' + (S.avisoAdereços || ''),
-    html: `<div class="choices">${adic.map(i => choice('checkbox', 'adic', i, '+ ' + priceLabel(i), state.adic.includes(i.id))).join('')}</div>` });
-  activeCats().filter(c => c.kind === 'docinho' && itemsOf(c.id).length).forEach(c => STEPS.push({ key: 'c-' + c.id, short: c.name, title: c.name, hint: 'Opcional. Escolha a quantidade de cada sabor.',
-    html: `<div class="qinfo"><span>De ${S.docinhoPasso} em ${S.docinhoPasso}</span><span>${brl(S.docinhoPrecoPequeno)} a unidade</span><span>${brl(S.docinhoPrecoCento)} a partir de 100</span></div><div class="qgrid">${itemsOf(c.id).map(i => qcard(i, '', S.docinhoPasso)).join('')}</div>` }));
-  activeCats().filter(c => c.kind === 'unidade' && itemsOf(c.id).length).forEach(c => STEPS.push({ key: 'c-' + c.id, short: c.name, title: c.name, hint: c.desc || 'Opcional. Escolha a quantidade.',
-    html: `<div class="qgrid">${itemsOf(c.id).map(i => qcard(i, priceLabel(i), 1)).join('')}</div>` }));
+  const tipos = shopTipos();
+  state.tipos = state.tipos.filter(id => tipos.some(t => t.id === id));
+  if (tipos.length === 1 && !state.tipos.length) state.tipos = [tipos[0].id];
+  STEPS.push({ key: 'tipo', short: 'Pedido', title: 'O que você vai encomendar?', hint: 'Pode escolher mais de uma opção.',
+    html: `<div class="choices">${tipos.map(t => `<label class="choice ${t.img ? 'photo' : ''}"><input type="checkbox" name="tipo" value="${esc(t.id)}" ${state.tipos.includes(t.id) ? 'checked' : ''}><span>${t.img ? `<img src="${esc(t.img)}" alt="" loading="lazy">` : ''}<b style="font-weight:500">${esc(t.name)}</b>${t.desc ? `<small>${esc(t.desc)}</small>` : ''}</span></label>`).join('')}</div>` });
+  let kgDone = false;
+  tipos.forEach(t => {
+    const cs = catsOfTipo(t.id);
+    cs.forEach((c, k) => {
+      const l = itemsOf(c.id), base = { key: 'c-' + c.id, tipo: t.id, kind: c.kind, catId: c.id, last: k === cs.length - 1, short: c.name, title: c.name, hint: c.desc || '' };
+      if (c.kind === 'massa') {
+        const kg = kgDone ? '' : `<div class="kgbox"><div><b>Tamanho do bolo</b><small class="hint">de ${fmtKg(kgMin())} a ${fmtKg(kgMax())}</small></div><div class="stepper"><button type="button" data-kg="-1" aria-label="Diminuir peso">−</button><output id="kg">${fmtKg(state.kg)}</output><button type="button" data-kg="1" aria-label="Aumentar peso">+</button></div></div>`;
+        kgDone = true;
+        STEPS.push({ ...base, title: 'Escolha a massa', hint: c.desc || 'Valor por quilo.', html: `<div class="choices">${l.map(i => choice('radio', 'massa', i, priceLabel(i), state.massa === i.id, !!i.img)).join('')}</div>${kg}` });
+      } else if (c.kind === 'recheio') STEPS.push({ ...base, title: 'Escolha os recheios', hint: `Até ${S.maxRecheios} sabores.`, html: `<div class="choices">${l.map(i => choice('checkbox', 'rec', i, '', state.rec.includes(i.id))).join('')}</div>` });
+      else if (c.kind === 'adicional') STEPS.push({ ...base, hint: 'Opcional. ' + (S.avisoAdereços || ''), html: `<div class="choices">${l.map(i => choice('checkbox', 'adic', i, '+ ' + priceLabel(i), state.adic.includes(i.id))).join('')}</div>` });
+      else if (c.kind === 'docinho') STEPS.push({ ...base, hint: base.hint || 'Escolha a quantidade de cada sabor.', html: `<div class="qinfo"><span>De ${S.docinhoPasso} em ${S.docinhoPasso}</span><span>${brl(S.docinhoPrecoPequeno)} a unidade</span><span>${brl(S.docinhoPrecoCento)} a partir de 100</span></div><div class="qgrid">${l.map(i => qcard(i, '', S.docinhoPasso)).join('')}</div>` });
+      else STEPS.push({ ...base, hint: base.hint || 'Escolha a quantidade.', html: `<div class="qgrid">${l.map(i => qcard(i, priceLabel(i), 1)).join('')}</div>` });
+    });
+  });
   STEPS.push({ key: 'dados', short: 'Enviar', title: 'Revise e envie', hint: 'Confira o pedido e coloque seus dados. Ele vai pronto para o meu WhatsApp.',
-    html: `<ul class="review" id="review"></ul>
+    html: `<ul class="review" id="review"></ul><div class="choices" id="optRules" hidden></div><ul class="avisos" id="avisos"></ul>
       <div class="two"><div class="field"><label for="fNome">Seu nome</label><input class="input" id="fNome" autocomplete="name"></div>
       <div class="field"><label for="fData">Data da festa</label><input class="input" id="fData" type="date"></div></div>
       <div class="field"><label for="fObs">Tema, cores ou ideia de decoração</label><textarea class="input" id="fObs" rows="3" placeholder="Ex.: bolo branco com laços rosa, escrito “Feliz 1 ano, Laura”"></textarea></div>` });
@@ -108,7 +134,7 @@ function renderBuilder() {
 }
 
 function showStep(scroll = true) {
-  const list = stepList(), cur = list[state.step];
+  const list = stepList(); state.step = Math.min(state.step, list.length - 1); const cur = list[state.step];
   $$('.wstep').forEach(el => {
     const on = el.dataset.key === cur.key; el.classList.toggle('on', on);
     if (on) el.querySelector('.wnum').textContent = `etapa ${state.step + 1} de ${list.length}`;
@@ -117,35 +143,48 @@ function showStep(scroll = true) {
   const last = state.step === list.length - 1;
   $('#wPrev').style.visibility = state.step ? 'visible' : 'hidden';
   $('#wNext').hidden = last; $('#wSend').hidden = !last;
-  $('#wNext').textContent = cur.key === 'massa' && !state.massa ? 'Continuar sem bolo →' : 'Continuar →';
   $('#wErr').textContent = '';
   $$('[name=rec]').forEach(x => x.disabled = !x.checked && state.rec.length >= S.maxRecheios);
   if (last) renderReview();
   if (scroll) { const top = $('#monte').getBoundingClientRect().top + scrollY - 90; if (Math.abs(scrollY - top) > 120) window.scrollTo({ top, behavior: 'smooth' }); }
 }
 
+function tipoFilled(tid) {
+  const cs = catsOfTipo(tid).map(c => c.id);
+  const m = items.find(i => i.id === state.massa);
+  if (m && cs.includes(m.catId)) return true;
+  return Object.entries(state.qty).some(([id, q]) => q > 0 && cs.includes(items.find(i => i.id === id)?.catId));
+}
+
 function stepError() {
   const cur = stepList()[state.step];
-  if (cur.key === 'rec' && state.massa && !state.rec.length) return 'Escolha pelo menos um recheio.';
+  if (cur.key === 'tipo') return state.tipos.length ? '' : 'Escolha o que você vai encomendar.';
+  if (cur.kind === 'massa') { const m = items.find(i => i.id === state.massa); if (!m || m.catId !== cur.catId) return 'Escolha a massa do bolo.'; }
+  if (cur.kind === 'recheio' && !state.rec.length) return 'Escolha pelo menos um recheio.';
+  if (cur.last && !tipoFilled(cur.tipo)) return `Escolha pelo menos um item em ${tipoName(cur.tipo)}.`;
   return '';
 }
 
 function renderReview() {
-  const { lines, total } = compute();
+  const { lines, total, opts, avisos, min } = compute();
   $('#review').innerHTML = (lines.length ? lines.map(([x, y, sub]) => `<li class="${sub ? 'sub' : ''}"><span>${esc(x)}</span><span>${y}</span></li>`).join('') : '<li><span>Nada escolhido ainda.</span></li>') + `<li><span class="tot">Total estimado</span><span class="tot">${brl(total)}</span></li>`;
+  $('#optRules').innerHTML = opts.map(r => `<label class="choice"><input type="checkbox" name="opt" value="${esc(r.id)}" ${state.opt.includes(r.id) ? 'checked' : ''}><span><b style="font-weight:500">${esc(r.name)}</b><small>+ ${brl(r.value)}${r.kind === 'porkg' ? ' por kg' : ''}${r.text ? ' · ' + esc(r.text) : ''}</small></span></label>`).join('');
+  $('#optRules').hidden = !opts.length;
+  $('#avisos').innerHTML = [...avisos, min ? `Pedido mínimo: ${brl(min)}.` : ''].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');
 }
 
 function compute() {
   const get = id => items.find(i => i.id === id);
   const lines = []; let total = 0;
-  const m = state.massa && get(state.massa);
+  const m0 = state.massa && get(state.massa), m = selItem(m0) ? m0 : null;
   if (m) {
     const v = m.price * state.kg; total += v;
     lines.push([`${m.name} · ${fmtKg(state.kg)}`, brl(v)]);
-    if (state.rec.length) lines.push(['Recheio: ' + state.rec.map(id => get(id)?.name).join(' + '), '', 1]);
-    state.adic.forEach(id => { const a = get(id); if (!a) return; const v = a.perKg ? a.price * state.kg : a.price; total += v; lines.push([a.name, brl(v)]); });
+    const rec = state.rec.filter(id => selItem(get(id)));
+    if (rec.length) lines.push(['Recheio: ' + rec.map(id => get(id)?.name).join(' + '), '', 1]);
+    state.adic.filter(id => selItem(get(id))).forEach(id => { const x = get(id); const v = x.perKg ? x.price * state.kg : x.price; total += v; lines.push([x.name, brl(v)]); });
   }
-  const sel = Object.entries(state.qty).filter(([, q]) => q > 0).map(([id, q]) => [get(id), q]).filter(([i]) => i);
+  const sel = Object.entries(state.qty).filter(([, q]) => q > 0).map(([id, q]) => [get(id), q]).filter(([i]) => selItem(i));
   const doces = sel.filter(([i]) => catOf(i.catId)?.kind === 'docinho');
   const qd = doces.reduce((s, [, q]) => s + q, 0);
   if (qd) {
@@ -154,7 +193,20 @@ function compute() {
     lines.push([doces.map(([i, q]) => `${q} ${i.name}`).join(', '), '', 1]);
   }
   sel.filter(([i]) => catOf(i.catId)?.kind === 'unidade').forEach(([i, q]) => { const v = q * (i.price || 0); total += v; lines.push([`${q}× ${i.name}`, brl(v)]); });
-  return { lines, total, m, any: !!(m || sel.length) };
+  const any = !!(m || sel.length);
+  const avisos = [], opts = []; let min = 0, pct = 0;
+  (S.regras || []).filter(r => r.active !== false && (!r.tipo || r.tipo === 'todos' || state.tipos.includes(r.tipo))).forEach(r => {
+    if (r.kind === 'aviso') { avisos.push(r.text || r.name); return; }
+    if (r.kind === 'minimo') { min = Math.max(min, +r.value || 0); return; }
+    if (r.kind === 'desconto') { pct += +r.value || 0; return; }
+    if (r.kind === 'porkg' && !m) return;
+    if (r.opcional) opts.push(r);
+    if ((r.opcional && !state.opt.includes(r.id)) || !any) return;
+    const v = r.kind === 'porkg' ? r2((+r.value || 0) * state.kg) : (+r.value || 0);
+    total += v; lines.push([r.name + (r.kind === 'porkg' ? ` (${fmtKg(state.kg)})` : ''), brl(v)]);
+  });
+  if (pct && any) { const d = r2(total * Math.min(pct, 100) / 100); total = r2(total - d); lines.push([`Desconto (${String(pct).replace('.', ',')}%)`, '− ' + brl(d)]); }
+  return { lines, total, m, any, min, avisos, opts };
 }
 
 function update() {
@@ -182,10 +234,13 @@ function message() {
 }
 
 function validate() {
-  const { m, any } = compute();
+  const { total, any, min } = compute();
   const err = t => { $('#sumErr').textContent = t; $('#wErr').textContent = t; return false; };
-  if (!any) return err('Escolha uma massa ou outros produtos.');
-  if (m && itemsByKind('recheio').length && !state.rec.length) return err('Escolha pelo menos um recheio.');
+  if (!state.tipos.length || !any) return err('Escolha o que você vai encomendar.');
+  for (const tid of state.tipos) if (!tipoFilled(tid)) return err(`Escolha pelo menos um item em ${tipoName(tid)}.`);
+  const m = items.find(i => i.id === state.massa);
+  if (selItem(m) && catsOfTipo(tipoOf(catOf(m.catId))).some(c => c.kind === 'recheio') && !state.rec.length) return err('Escolha pelo menos um recheio.');
+  if (min && total < min) return err(`O pedido mínimo é de ${brl(min)}.`);
   const last = stepList().length - 1;
   if (!$('#fNome').value.trim()) { if (state.step !== last) { state.step = last; showStep(); } setTimeout(() => $('#fNome').focus(), 50); return err('Coloque seu nome.'); }
   if (!S.whatsapp) return err('O WhatsApp da loja ainda não foi cadastrado.');
@@ -200,7 +255,9 @@ function bindSite() {
   f.addEventListener('submit', e => e.preventDefault());
   f.addEventListener('change', e => {
     const t = e.target;
-    if (t.name === 'massa') { state.massa = t.value; showStep(false); }
+    if (t.name === 'massa') state.massa = t.value;
+    if (t.name === 'tipo') { state.tipos = $$('[name=tipo]:checked').map(x => x.value); showStep(false); }
+    if (t.name === 'opt') state.opt = $$('[name=opt]:checked').map(x => x.value);
     if (t.name === 'rec') { state.rec = $$('[name=rec]:checked').map(x => x.value); $$('[name=rec]').forEach(x => x.disabled = !x.checked && state.rec.length >= S.maxRecheios); }
     if (t.name === 'adic') state.adic = $$('[name=adic]:checked').map(x => x.value);
     $('#wErr').textContent = '';
@@ -209,7 +266,6 @@ function bindSite() {
   f.addEventListener('input', e => { if (['fNome', 'fData', 'fObs'].includes(e.target.id)) $$('.send-wa').forEach(x => x.href = waLink(message()) || '#'); });
   f.addEventListener('click', e => {
     const r = e.target.closest('.choice')?.querySelector('[name=massa]');
-    if (r && r.checked && state.massa === r.value && e.target.tagName !== 'INPUT') { e.preventDefault(); r.checked = false; state.massa = null; showStep(false); update(); return; }
     const kb = e.target.closest('[data-kg]');
     if (kb) { state.kg = r2(Math.min(kgMax(), Math.max(kgMin(), state.kg + Number(kb.dataset.kg) * kgStep()))); $('#kg').textContent = fmtKg(state.kg); update(); }
     const qb = e.target.closest('[data-q]');
@@ -248,12 +304,12 @@ function route() {
   else renderSite();
 }
 
-const PTITLE = { cardapio: 'Cardápio', loja: 'Loja e textos', regras: 'Preços e regras' };
+const PTITLE = { cardapio: 'Cardápio', tipos: 'Tipos de pedido', loja: 'Loja e textos', regras: 'Preços e regras' };
 function renderPanel() {
   $$('.ptab[data-ptab]').forEach(t => t.setAttribute('aria-selected', t.dataset.ptab === ptab));
   $('#pTitle').textContent = PTITLE[ptab];
   renderStats();
-  ({ cardapio: renderCatalog, loja: renderLoja, regras: renderRegras })[ptab]();
+  ({ cardapio: renderCatalog, tipos: renderTipos, loja: renderLoja, regras: renderRegras })[ptab]();
 }
 function renderStats() {
   const hid = items.filter(i => i.active === false).length + cats.filter(c => c.active === false).length;
@@ -288,7 +344,7 @@ function renderCatalog() {
     const c = catOf(selCat), n = list.indexOf(c), its = itemsOf(c.id, true), off = c.active === false;
     detail = `<div class="cdetail">
       <div class="cd-head"><img src="${esc(c.img)}" alt="">
-        <div class="tx"><h2>${esc(c.name)}${off ? '<span class="badge">oculta</span>' : ''}</h2><small>${esc(KINDS[c.kind]?.label || '')}${c.desc ? ' · ' + esc(c.desc) : ''}</small></div>
+        <div class="tx"><h2>${esc(c.name)}${off ? '<span class="badge">oculta</span>' : ''}</h2><small>Tipo: ${esc(tipoName(tipoOf(c)))} · ${esc(KINDS[c.kind]?.label || '')}${c.desc ? ' · ' + esc(c.desc) : ''}</small></div>
         <div class="cd-acts">
           ${ic('up', `data-cmv="${c.id}" data-dir="-1" ${n ? '' : 'disabled'}`, 'Subir categoria')}
           ${ic('down', `data-cmv="${c.id}" data-dir="1" ${n < list.length - 1 ? '' : 'disabled'}`, 'Descer categoria')}
@@ -328,6 +384,8 @@ function openCat(c) {
   $('#cName').value = c?.name || '';
   $('#cKind').innerHTML = Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
   $('#cKind').value = c?.kind || 'unidade';
+  $('#cTipo').innerHTML = tiposAll().map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+  $('#cTipo').value = c ? tipoOf(c) : (tiposAll()[0]?.id || '');
   $('#cDesc').value = c?.desc || '';
   $('#cImgPrev').src = c?.img || 'img/cat-massas.jpg';
   $('#cActive').checked = c ? c.active !== false : true;
@@ -338,7 +396,7 @@ async function submitCat(e) {
   e.preventDefault();
   const name = $('#cName').value.trim();
   if (!name) return ($('#cErr').textContent = 'Dê um nome para a categoria.');
-  const c = { ...(editCat || { order: cats.length ? Math.max(...cats.map(x => x.order ?? 0)) + 1 : 0, img: 'img/cat-massas.jpg' }), name, kind: $('#cKind').value, desc: $('#cDesc').value.trim(), active: $('#cActive').checked };
+  const c = { ...(editCat || { order: cats.length ? Math.max(...cats.map(x => x.order ?? 0)) + 1 : 0, img: 'img/cat-massas.jpg' }), name, kind: $('#cKind').value, tipo: $('#cTipo').value, desc: $('#cDesc').value.trim(), active: $('#cActive').checked };
   if (pendingImg) c.img = pendingImg;
   $('#cSave').disabled = true;
   try { await saveCategory(c); const k = cats.findIndex(x => x.id === c.id); if (k >= 0) cats[k] = c; else cats.push(c); $('#catDlg').close(); selCat = c.id; refresh(); toast(editCat ? 'Categoria atualizada' : 'Categoria criada'); }
@@ -430,7 +488,13 @@ function renderRegras() {
       <p class="perr" id="rErr"></p>
     </div>
     <button class="btn btn-pink" style="width:100%">Salvar preços e regras</button>
-  </form>`;
+  </form>
+  <div class="cfg" style="margin-top:18px"><h3>Regras personalizadas</h3>
+    <p class="hint" style="margin-bottom:14px">Taxas (entrega, topo…), descontos, valor mínimo ou avisos que entram no “Monte seu pedido”.</p>
+    <div class="cdetail">${(S.regras || []).length ? S.regras.map(r => `<div class="irow ${r.active === false ? 'off' : ''}"><div class="tx"><b>${esc(r.name)}${r.active === false ? '<span class="badge">desativada</span>' : ''}${r.opcional ? '<span class="rtag">opcional</span>' : ''}</b><small>${esc(ruleDesc(r))}</small></div>
+      ${ic(r.active === false ? 'eyeoff' : 'eye', `data-rhide="${r.id}"`, r.active === false ? 'Ativar regra' : 'Desativar regra')}${ic('edit', `data-red="${r.id}"`, 'Editar regra ' + esc(r.name))}${ic('del', `data-rdl="${r.id}"`, 'Excluir regra ' + esc(r.name), 'del')}</div>`).join('') : '<div class="empty-p" style="border-top:0">Nenhuma regra ainda.</div>'}</div>
+    <div style="text-align:right;margin-top:12px"><button class="btn btn-pink btn-sm" type="button" data-radd>+ Nova regra</button></div>
+  </div>`;
   $('#regrasForm').onsubmit = async e => {
     e.preventDefault();
     const pm = parseMoney($('#rPm').value), px = parseMoney($('#rPx').value), ps = parseMoney($('#rPs').value);
@@ -441,6 +505,70 @@ function renderRegras() {
     renderRegras();
   };
 }
+function ruleDesc(r) {
+  const v = r.kind === 'desconto' ? String(r.value).replace('.', ',') + '%' : r.kind === 'aviso' ? '' : brl(r.value) + (r.kind === 'porkg' ? ' por kg' : '');
+  return [RULES[r.kind]?.label, v, 'vale para: ' + (r.tipo && r.tipo !== 'todos' ? tipoName(r.tipo) : 'todos os pedidos'), r.kind === 'aviso' ? r.text : ''].filter(Boolean).join(' · ');
+}
+// ---- Tipos de pedido ----
+let editTipo = null, editRule = null;
+function renderTipos() {
+  const ts = tiposAll();
+  $('#pBody').innerHTML = `<div class="cfg"><h3>O que o cliente pode encomendar</h3>
+    <p class="hint" style="margin-bottom:14px">É a primeira escolha no “Monte seu pedido” (ex.: Bolo, Docinhos, Kit festa). Cada categoria do cardápio pertence a um tipo: escolha em Cardápio → editar categoria.</p>
+    <div class="cdetail">${ts.map((t, n) => `<div class="irow ${t.active === false ? 'off' : ''}"><img src="${esc(t.img || 'img/logo.png')}" alt="">
+      <div class="tx"><b>${esc(t.name)}${t.active === false ? '<span class="badge">oculto</span>' : ''}</b><small>${cats.filter(c => tipoOf(c) === t.id).length} categorias${t.desc ? ' · ' + esc(t.desc) : ''}</small></div>
+      ${ic('up', `data-tmv="${t.id}" data-dir="-1" ${n ? '' : 'disabled'}`, 'Subir')}${ic('down', `data-tmv="${t.id}" data-dir="1" ${n < ts.length - 1 ? '' : 'disabled'}`, 'Descer')}
+      ${ic(t.active === false ? 'eyeoff' : 'eye', `data-thide="${t.id}"`, t.active === false ? 'Mostrar' : 'Ocultar')}${ic('edit', `data-ted="${t.id}"`, 'Editar ' + esc(t.name))}${ic('del', `data-tdl="${t.id}"`, 'Excluir ' + esc(t.name), 'del')}</div>`).join('')}</div>
+    <div style="text-align:right;margin-top:12px"><button class="btn btn-pink btn-sm" type="button" data-tadd>+ Novo tipo</button></div></div>`;
+}
+async function saveTipos(arr) { arr.forEach((t, k) => t.order = k); await persist({ tipos: arr }); renderTipos(); }
+function openTipo(t) {
+  editTipo = t; pendingImg = undefined;
+  $('#tTitle').textContent = t ? 'Editar tipo de pedido' : 'Novo tipo de pedido';
+  $('#tName').value = t?.name || ''; $('#tDesc').value = t?.desc || '';
+  $('#tImgPrev').src = t?.img || 'img/logo.png'; $('#tActive').checked = t ? t.active !== false : true; $('#tErr').textContent = '';
+  $('#tipoDlg').showModal();
+}
+async function submitTipo(e) {
+  e.preventDefault();
+  const name = $('#tName').value.trim(); if (!name) return ($('#tErr').textContent = 'Dê um nome para o tipo.');
+  const ts = tiposAll();
+  const t = { ...(editTipo || { id: 'tipo-' + Date.now().toString(36), img: '' }), name, desc: $('#tDesc').value.trim(), active: $('#tActive').checked };
+  if (pendingImg) t.img = pendingImg;
+  const k = ts.findIndex(x => x.id === t.id); if (k >= 0) ts[k] = t; else ts.push(t);
+  $('#tipoDlg').close(); await saveTipos(ts);
+}
+// ---- Regras personalizadas ----
+function ruleKindUI() {
+  const k = RULES[$('#gKind').value];
+  $('#gValW').hidden = !k.val; $('#gValLabel').textContent = k.val || '';
+  $('#gOptW').hidden = !k.opt;
+  $('#gTextLabel').innerHTML = $('#gKind').value === 'aviso' ? 'Texto do aviso' : 'Descrição <span class="hint">(opcional)</span>';
+}
+function openRule(r) {
+  editRule = r;
+  $('#gTitle').textContent = r ? 'Editar regra' : 'Nova regra';
+  $('#gKind').innerHTML = Object.entries(RULES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+  $('#gKind').value = r?.kind || 'taxa';
+  $('#gTipo').innerHTML = '<option value="todos">Todos os pedidos</option>' + tiposAll().map(t => `<option value="${esc(t.id)}">Só ${esc(t.name)}</option>`).join('');
+  $('#gTipo').value = r?.tipo || 'todos';
+  $('#gName').value = r?.name || ''; $('#gVal').value = r?.value != null ? String(r.value).replace('.', ',') : ''; $('#gText').value = r?.text || '';
+  $('#gOpt').checked = !!r?.opcional; $('#gActive').checked = r ? r.active !== false : true; $('#gErr').textContent = '';
+  ruleKindUI(); $('#ruleDlg').showModal();
+}
+async function submitRule(e) {
+  e.preventDefault();
+  const kind = $('#gKind').value, K = RULES[kind];
+  const name = $('#gName').value.trim(), value = parseMoney($('#gVal').value), text = $('#gText').value.trim();
+  if (!name) return ($('#gErr').textContent = 'Dê um nome para a regra.');
+  if (K.val && !(value > 0)) return ($('#gErr').textContent = 'Preencha um valor maior que zero.');
+  if (kind === 'desconto' && value > 100) return ($('#gErr').textContent = 'O desconto não pode passar de 100%.');
+  if (kind === 'aviso' && !text) return ($('#gErr').textContent = 'Escreva o texto do aviso.');
+  const r = { ...(editRule || { id: 'regra-' + Date.now().toString(36) }), kind, name, value: K.val ? value : null, text, tipo: $('#gTipo').value, opcional: K.opt ? $('#gOpt').checked : false, active: $('#gActive').checked };
+  const rs = [...(S.regras || [])]; const k = rs.findIndex(x => x.id === r.id); if (k >= 0) rs[k] = r; else rs.push(r);
+  $('#ruleDlg').close(); await persist({ regras: rs }); renderRegras();
+}
+
 async function persist(patch) {
   const next = { ...S, ...patch };
   try { await saveSettings(next); S = next; renderStats(); toast('Salvo'); } catch (err) { console.error(err); toast('Não foi possível salvar'); }
@@ -454,7 +582,27 @@ function bindPanel() {
   $('#pBody').addEventListener('click', async e => {
     const t = e.target.closest('button'); if (!t || t.disabled) return;
     const d = t.dataset;
-    if (d.csel) { selCat = d.csel; if ($('#pSearch')) $('#pSearch').value = ''; renderCatalog(); }
+    if (d.tadd !== undefined) openTipo(null);
+    else if (d.ted) openTipo(tiposAll().find(x => x.id === d.ted));
+    else if (d.thide) { const ts = tiposAll(); const t = ts.find(x => x.id === d.thide); t.active = t.active === false; await saveTipos(ts); }
+    else if (d.tmv) { const ts = tiposAll(); const i = ts.findIndex(x => x.id === d.tmv), j = i + +d.dir; if (j >= 0 && j < ts.length) { [ts[i], ts[j]] = [ts[j], ts[i]]; await saveTipos(ts); } }
+    else if (d.tdl) {
+      const ts = tiposAll(), t = ts.find(x => x.id === d.tdl);
+      if (ts.length === 1) return toast('É preciso ter pelo menos um tipo de pedido.');
+      const n = cats.filter(c => tipoOf(c) === t.id).length;
+      if (n) return toast(`Antes de excluir, mude as ${n} categorias de “${t.name}” para outro tipo.`);
+      if (!(await ask(`Excluir o tipo “${t.name}”?`))) return;
+      await saveTipos(ts.filter(x => x.id !== t.id)); toast('Tipo excluído');
+    }
+    else if (d.radd !== undefined) openRule(null);
+    else if (d.red) openRule((S.regras || []).find(x => x.id === d.red));
+    else if (d.rhide) { const rs = (S.regras || []).map(x => x.id === d.rhide ? { ...x, active: x.active === false } : x); await persist({ regras: rs }); renderRegras(); }
+    else if (d.rdl) {
+      const r = (S.regras || []).find(x => x.id === d.rdl);
+      if (!(await ask(`Excluir a regra “${r.name}”?`))) return;
+      await persist({ regras: S.regras.filter(x => x.id !== r.id) }); renderRegras(); toast('Regra excluída');
+    }
+    else if (d.csel) { selCat = d.csel; if ($('#pSearch')) $('#pSearch').value = ''; renderCatalog(); }
     else if (d.cadd !== undefined) openCat(null);
     else if (d.ced) openCat(catOf(d.ced));
     else if (d.cdl) {
@@ -476,6 +624,11 @@ function bindPanel() {
   });
   $('#catForm').addEventListener('submit', submitCat);
   $('#itemForm').addEventListener('submit', submitItem);
+  $('#tipoForm').addEventListener('submit', submitTipo);
+  $('#ruleForm').addEventListener('submit', submitRule);
+  $('#gKind').addEventListener('change', ruleKindUI);
+  $('#tImgBtn').onclick = () => $('#tImg').click();
+  $('#tImg').onchange = async e => { const f = e.target.files[0]; if (!f) return; pendingImg = await resizeImage(f, 600); $('#tImgPrev').src = pendingImg; e.target.value = ''; };
   $$('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
   $('#cImgBtn').onclick = () => $('#cImg').click();
   $('#cImg').onchange = async e => { const f = e.target.files[0]; if (!f) return; pendingImg = await resizeImage(f, 700); $('#cImgPrev').src = pendingImg; e.target.value = ''; };

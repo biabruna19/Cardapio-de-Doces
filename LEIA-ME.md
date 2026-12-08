@@ -7,7 +7,8 @@
   - **Categorias:** criar (ex.: “Bolos de pote”), editar nome, foto e tipo, ocultar, mudar a ordem e excluir.
   - **Itens:** adicionar, editar (nome, descrição, preço, foto), ocultar, mudar a ordem, excluir e buscar.
   - **Loja e textos:** nome, WhatsApp, frase e foto do topo e avisos.
-  - **Preços e regras:** preço dos docinhos, de quanto em quanto, máximo de recheios e peso mínimo do bolo.
+  - **Tipos de pedido:** o que o cliente escolhe primeiro no pedido (ex.: Bolo, Docinhos, Kit festa). Criar, editar, ocultar, ordenar e excluir; cada categoria pertence a um tipo.
+  - **Preços e regras:** preço dos docinhos, de quanto em quanto, máximo de recheios, peso mínimo e máximo do bolo e **regras personalizadas** (taxa fixa ou por kg, opcional ou obrigatória; desconto em %; valor mínimo; avisos), valendo para todos os pedidos ou só para um tipo.
 
 Tipos de categoria: *massa* (preço por kg, o cliente escolhe uma), *recheio* (sem preço), *adicional* (preço fixo ou por kg), *docinhos* (preço pela quantidade total) e *produto por unidade* (preço por unidade, com quantidade).
 

@@ -31,6 +31,11 @@ export const DEFAULT_SETTINGS = {
   pesoPasso: 0.5,
   avisoAdereços: 'Adereços além do chantilly, como topos e laços, são cobrados à parte do quilo.',
   avisoSinal: 'Encomendas com sinal de 50% do valor.',
+  tipos: [
+    { id: 'bolo', name: 'Bolo', desc: 'Monte do seu jeito: massa, recheio e decoração', img: 'img/cat-massas.jpg', order: 0, active: true },
+    { id: 'docinhos', name: 'Docinhos', desc: 'Para a sua festa', img: 'img/cat-docinhos.jpg', order: 1, active: true },
+  ],
+  regras: [],
 };
 
 export function defaultData() {
