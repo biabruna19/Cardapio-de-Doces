@@ -3,7 +3,7 @@ import { MODE, KINDS, loadData, saveItem, deleteItem, saveCategory, deleteCatego
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 let S, cats, items;
-const state = { massa: null, kg: 1, rec: [], adic: [], qty: {} };
+const state = { massa: null, kg: 1, rec: [], adic: [], qty: {}, step: 0 };
 
 // ---------- utilidades ----------
 const activeCats = () => cats.filter(c => c.active !== false).sort(byOrder);
@@ -27,10 +27,7 @@ function renderSite() {
   $$('[data-store]').forEach(e => e.textContent = S.storeName);
   $('#tagline').textContent = S.tagline;
   $('#sinal').textContent = S.avisoSinal;
-  $('#sobreTitulo').textContent = S.sobreTitulo;
-  $('#sobreTxt').textContent = S.sobre;
   $('#heroImg').src = S.heroImg || 'img/hero.jpg';
-  $('#sobreImg').src = S.sobreImg || 'img/sobre.jpg';
   const hello = waLink(`Olá, ${S.storeName}! Vim pelo site e gostaria de fazer uma encomenda.`);
   $$('[data-wa]').forEach(a => { if (hello) { a.href = hello; a.target = '_blank'; a.rel = 'noopener'; } else { a.href = '#'; a.removeAttribute('target'); } });
   $('#noWa').hidden = !!S.whatsapp || !authed;
@@ -51,58 +48,91 @@ function renderSite() {
 }
 
 function renderMenu(shown) {
-  const rows = list => list.map(i => `<div class="row">${i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy">` : ''}<span class="n">${esc(i.name)}${i.desc ? `<small>${esc(i.desc)}</small>` : ''}</span>${priceLabel(i) ? '<i class="dots"></i>' : ''}<b>${priceLabel(i)}</b></div>`).join('');
-  const flavors = list => `<div class="flavors">${list.map(i => `<span>${esc(i.name)}</span>`).join('')}</div>`;
+  const rows = list => list.map(i => `<div class="mrow"><span class="n">${esc(i.name)}${i.desc ? `<small>${esc(i.desc)}</small>` : ''}</span>${priceLabel(i) ? `<i class="lead"></i><b>${priceLabel(i)}</b>` : ''}</div>`).join('');
+  const flav = list => `<p class="mflav">${list.map(i => `<span>${esc(i.name)}</span>`).join(' ')}</p>`;
+  const sub = c => c.desc || { massa: 'valor por quilo', recheio: `até ${S.maxRecheios} por bolo`, adicional: 'para deixar especial', docinho: 'para a sua festa', unidade: 'por unidade' }[c.kind] || '';
   const body = c => {
     const l = itemsOf(c.id);
-    const desc = c.desc ? `<p class="sub">${esc(c.desc)}</p>` : '';
-    switch (c.kind) {
-      case 'massa': return `${desc || '<p class="sub">Valor por quilo</p>'}${rows(l)}`;
-      case 'recheio': return `${desc || `<p class="sub">Escolha até ${S.maxRecheios} recheios por bolo</p>`}${flavors(l)}`;
-      case 'adicional': return `${desc}${rows(l)}${S.avisoAdereços ? `<p class="pnote">${esc(S.avisoAdereços)}</p>` : ''}`;
-      case 'docinho': return `${desc}${flavors(l)}<div class="dprices"><div>Até 30 un<strong>${brl(S.docinhoPrecoPequeno)}</strong>a unidade</div><div>Cento<strong>${brl(S.docinhoPrecoCento)}</strong>a unidade</div></div>`;
-      default: return `${desc}${rows(l)}`;
-    }
+    if (c.kind === 'recheio') return flav(l);
+    if (c.kind === 'docinho') return `${flav(l)}<div class="mprice"><span>Até 30 un · <b>${brl(S.docinhoPrecoPequeno)}</b>/un</span><span>Cento · <b>${brl(S.docinhoPrecoCento)}</b>/un</span></div>`;
+    if (c.kind === 'adicional') return rows(l) + (S.avisoAdereços ? `<p class="mnote">${esc(S.avisoAdereços)}</p>` : '');
+    return rows(l);
   };
-  $('#tabs').innerHTML = shown.map((c, n) => `<button class="tab" type="button" role="tab" id="tab-${c.id}" aria-controls="pane-${c.id}" aria-selected="${n === 0}" data-tab="${c.id}">${esc(c.name)}</button>`).join('');
-  $('#panes').innerHTML = shown.map((c, n) => `<div class="pane ${n ? '' : 'on'}" role="tabpanel" id="pane-${c.id}" aria-labelledby="tab-${c.id}">${body(c)}</div>`).join('');
+  $('#menuSheet').innerHTML = shown.map(c => `<article class="mcat" id="m-${esc(c.id)}">
+      <div class="mcat-h"><img src="${esc(c.img)}" alt="" loading="lazy"><h3>${esc(c.name)}<small>${esc(sub(c))}</small></h3></div>
+      <div class="mcat-rule"></div>${body(c)}</article>`).join('');
+  $('#msFoot').textContent = S.avisoSinal || '';
 }
 
-function showTab(id) {
-  if (!$('#tab-' + CSS.escape(id))) return;
-  $$('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === id));
-  $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + id));
+function showCat(id) {
+  const el = document.getElementById('m-' + id); if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 1600);
 }
+
+// ---------- Pedido em etapas ----------
+let STEPS = [];
+function stepList() { return STEPS.filter(s => !s.needsMassa || state.massa); }
 
 function renderBuilder() {
-  const steps = []; let n = 0;
-  const step = (title, hint, html) => steps.push(`<div class="step"><h4>${++n}. ${title}</h4><p class="hint">${hint}</p>${html}</div>`);
-  const opt = (type, name, i, sub, checked) => `<label class="opt"><input type="${type}" name="${name}" value="${i.id}" ${checked ? 'checked' : ''}><span>${esc(i.name)}${sub ? `<small>${sub}</small>` : ''}</span></label>`;
-  const qrow = (i, sub, stepN) => `<div class="q"><span>${esc(i.name)}${sub ? `<small>${sub}</small>` : ''}</span><div class="stepper"><button type="button" data-q="${i.id}" data-d="-${stepN}" aria-label="Menos ${esc(i.name)}">−</button><output id="q-${i.id}">${state.qty[i.id] || 0}</output><button type="button" data-q="${i.id}" data-d="${stepN}" aria-label="Mais ${esc(i.name)}">+</button></div></div>`;
-
+  const curKey = STEPS.length ? stepList()[state.step]?.key : null;
+  STEPS = [];
+  const choice = (type, name, i, sub, checked, photo) => `<label class="choice ${photo ? 'photo' : ''}"><input type="${type}" name="${name}" value="${i.id}" ${checked ? 'checked' : ''}><span>${photo ? `<img src="${esc(i.img || catOf(i.catId)?.img || '')}" alt="" loading="lazy">` : ''}<b style="font-weight:500">${esc(i.name)}</b>${sub ? `<small>${sub}</small>` : ''}</span></label>`;
+  const qcard = (i, sub, n) => `<div class="qcard ${state.qty[i.id] ? 'has' : ''}" data-qc="${i.id}"><span>${esc(i.name)}${sub ? `<small>${sub}</small>` : ''}</span><div class="stepper"><button type="button" data-q="${i.id}" data-d="-${n}" aria-label="Menos ${esc(i.name)}">−</button><output id="q-${i.id}">${state.qty[i.id] || 0}</output><button type="button" data-q="${i.id}" data-d="${n}" aria-label="Mais ${esc(i.name)}">+</button></div></div>`;
   const massas = itemsByKind('massa');
-  if (massas.length) {
-    step('Massa e tamanho', 'Valor por quilo. Deixe sem massa se quiser só os outros produtos.',
-      `<div class="opts">${massas.map(i => opt('radio', 'massa', i, priceLabel(i), state.massa === i.id)).join('')}</div>
-       <div style="display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap"><span>Tamanho do bolo <small class="hint" style="display:block">de ${fmtKg(kgMin())} a ${fmtKg(kgMax())}</small></span><div class="stepper"><button type="button" data-kg="-1" aria-label="Diminuir peso">−</button><output id="kg">${fmtKg(state.kg)}</output><button type="button" data-kg="1" aria-label="Aumentar peso">+</button></div></div>`);
-  }
+  if (massas.length) STEPS.push({ key: 'massa', short: 'Massa', title: 'Escolha a massa', hint: 'Valor por quilo. Se quiser só docinhos ou outros produtos, é só continuar sem escolher.',
+    html: `<div class="choices">${massas.map(i => choice('radio', 'massa', i, priceLabel(i), state.massa === i.id, !!i.img)).join('')}</div>
+      <div class="kgbox"><div><b>Tamanho do bolo</b><small class="hint">de ${fmtKg(kgMin())} a ${fmtKg(kgMax())}</small></div><div class="stepper"><button type="button" data-kg="-1" aria-label="Diminuir peso">−</button><output id="kg">${fmtKg(state.kg)}</output><button type="button" data-kg="1" aria-label="Aumentar peso">+</button></div></div>` });
   const rec = itemsByKind('recheio');
-  if (rec.length) step('Recheios', `Escolha até ${S.maxRecheios}.`, `<div class="opts">${rec.map(i => opt('checkbox', 'rec', i, '', state.rec.includes(i.id))).join('')}</div>`);
+  if (rec.length) STEPS.push({ key: 'rec', short: 'Recheio', needsMassa: true, title: 'Escolha os recheios', hint: `Até ${S.maxRecheios} sabores.`,
+    html: `<div class="choices">${rec.map(i => choice('checkbox', 'rec', i, '', state.rec.includes(i.id))).join('')}</div>` });
   const adic = itemsByKind('adicional');
-  if (adic.length) step('Frutas e decoração', 'Opcional.', `<div class="opts">${adic.map(i => opt('checkbox', 'adic', i, '+ ' + priceLabel(i), state.adic.includes(i.id))).join('')}</div>`);
-  activeCats().filter(c => c.kind === 'docinho' && itemsOf(c.id).length).forEach(c =>
-    step(esc(c.name), `De ${S.docinhoPasso} em ${S.docinhoPasso}. ${brl(S.docinhoPrecoPequeno)} a unidade, ou ${brl(S.docinhoPrecoCento)} a partir de 100.`,
-      `<div class="qlist">${itemsOf(c.id).map(i => qrow(i, '', S.docinhoPasso)).join('')}</div>`));
-  activeCats().filter(c => c.kind === 'unidade' && itemsOf(c.id).length).forEach(c =>
-    step(esc(c.name), c.desc ? esc(c.desc) : 'Escolha a quantidade.', `<div class="qlist">${itemsOf(c.id).map(i => qrow(i, priceLabel(i), 1)).join('')}</div>`));
-  step('Seus dados', 'Para eu confirmar com você.', `
-    <div class="two"><div class="field"><label for="fNome">Seu nome</label><input class="input" id="fNome" autocomplete="name"></div>
-    <div class="field"><label for="fData">Data da festa</label><input class="input" id="fData" type="date"></div></div>
-    <div class="field"><label for="fObs">Tema, cores ou ideia de decoração</label><textarea class="input" id="fObs" placeholder="Ex.: bolo branco com laços rosa, escrito “Feliz 1 ano, Laura”"></textarea></div>`);
+  if (adic.length) STEPS.push({ key: 'adic', short: 'Decoração', needsMassa: true, title: 'Frutas e decoração', hint: 'Opcional. ' + (S.avisoAdereços || ''),
+    html: `<div class="choices">${adic.map(i => choice('checkbox', 'adic', i, '+ ' + priceLabel(i), state.adic.includes(i.id))).join('')}</div>` });
+  activeCats().filter(c => c.kind === 'docinho' && itemsOf(c.id).length).forEach(c => STEPS.push({ key: 'c-' + c.id, short: c.name, title: c.name, hint: 'Opcional. Escolha a quantidade de cada sabor.',
+    html: `<div class="qinfo"><span>De ${S.docinhoPasso} em ${S.docinhoPasso}</span><span>${brl(S.docinhoPrecoPequeno)} a unidade</span><span>${brl(S.docinhoPrecoCento)} a partir de 100</span></div><div class="qgrid">${itemsOf(c.id).map(i => qcard(i, '', S.docinhoPasso)).join('')}</div>` }));
+  activeCats().filter(c => c.kind === 'unidade' && itemsOf(c.id).length).forEach(c => STEPS.push({ key: 'c-' + c.id, short: c.name, title: c.name, hint: c.desc || 'Opcional. Escolha a quantidade.',
+    html: `<div class="qgrid">${itemsOf(c.id).map(i => qcard(i, priceLabel(i), 1)).join('')}</div>` }));
+  STEPS.push({ key: 'dados', short: 'Enviar', title: 'Revise e envie', hint: 'Confira o pedido e coloque seus dados. Ele vai pronto para o meu WhatsApp.',
+    html: `<ul class="review" id="review"></ul>
+      <div class="two"><div class="field"><label for="fNome">Seu nome</label><input class="input" id="fNome" autocomplete="name"></div>
+      <div class="field"><label for="fData">Data da festa</label><input class="input" id="fData" type="date"></div></div>
+      <div class="field"><label for="fObs">Tema, cores ou ideia de decoração</label><textarea class="input" id="fObs" rows="3" placeholder="Ex.: bolo branco com laços rosa, escrito “Feliz 1 ano, Laura”"></textarea></div>` });
   const keep = ['fNome', 'fData', 'fObs'].map(id => $('#' + id)?.value || '');
-  $('#steps').innerHTML = steps.join('');
+  $('#steps').innerHTML = STEPS.map(s => `<section class="wstep" data-key="${esc(s.key)}" aria-label="${esc(s.title)}"><div class="wnum"></div><h4>${esc(s.title)}</h4><p class="hint">${esc(s.hint)}</p>${s.html}</section>`).join('');
   ['fNome', 'fData', 'fObs'].forEach((id, k) => { $('#' + id).value = keep[k]; });
+  const k = stepList().findIndex(s => s.key === curKey);
+  state.step = k >= 0 ? k : Math.min(state.step, stepList().length - 1);
+  showStep(false);
+}
+
+function showStep(scroll = true) {
+  const list = stepList(), cur = list[state.step];
+  $$('.wstep').forEach(el => {
+    const on = el.dataset.key === cur.key; el.classList.toggle('on', on);
+    if (on) el.querySelector('.wnum').textContent = `etapa ${state.step + 1} de ${list.length}`;
+  });
+  $('#wizProgress').innerHTML = list.map((s, i) => `<li class="${i < state.step ? 'done' : i === state.step ? 'on' : ''}"><button type="button" data-goto="${i}" ${i > state.step ? 'disabled' : ''} aria-current="${i === state.step ? 'step' : 'false'}"><span class="bar"></span>${esc(s.short)}</button></li>`).join('');
+  const last = state.step === list.length - 1;
+  $('#wPrev').style.visibility = state.step ? 'visible' : 'hidden';
+  $('#wNext').hidden = last; $('#wSend').hidden = !last;
+  $('#wNext').textContent = cur.key === 'massa' && !state.massa ? 'Continuar sem bolo →' : 'Continuar →';
+  $('#wErr').textContent = '';
   $$('[name=rec]').forEach(x => x.disabled = !x.checked && state.rec.length >= S.maxRecheios);
+  if (last) renderReview();
+  if (scroll) { const top = $('#monte').getBoundingClientRect().top + scrollY - 90; if (Math.abs(scrollY - top) > 120) window.scrollTo({ top, behavior: 'smooth' }); }
+}
+
+function stepError() {
+  const cur = stepList()[state.step];
+  if (cur.key === 'rec' && state.massa && !state.rec.length) return 'Escolha pelo menos um recheio.';
+  return '';
+}
+
+function renderReview() {
+  const { lines, total } = compute();
+  $('#review').innerHTML = (lines.length ? lines.map(([x, y, sub]) => `<li class="${sub ? 'sub' : ''}"><span>${esc(x)}</span><span>${y}</span></li>`).join('') : '<li><span>Nada escolhido ainda.</span></li>') + `<li><span class="tot">Total estimado</span><span class="tot">${brl(total)}</span></li>`;
 }
 
 function compute() {
@@ -129,11 +159,13 @@ function compute() {
 
 function update() {
   const { lines, total, m } = compute();
-  $('#sumList').innerHTML = lines.length ? lines.map(([a, b, sub]) => `<li class="${sub ? 'sub' : ''}"><span>${esc(a)}</span><span>${b}</span></li>`).join('') : '<li class="empty">Escolha uma massa ou outros produtos para começar.</li>';
+  $('#sumList').innerHTML = lines.length ? lines.map(([x, y, sub]) => `<li class="${sub ? 'sub' : ''}"><span>${esc(x)}</span><span>${y}</span></li>`).join('') : '<li class="empty">Escolha uma massa ou outros produtos para começar.</li>';
   $('#sumTotal').textContent = brl(total);
+  $('#wTotal').textContent = brl(total);
   $('#sumNote').textContent = 'Valor estimado. ' + [S.avisoSinal, m ? S.avisoAdereços : ''].filter(Boolean).join(' ');
   $('#sumErr').textContent = '';
-  $('#sendBtn').href = waLink(message()) || '#';
+  $$('.send-wa').forEach(x => x.href = waLink(message()) || '#');
+  if ($('#review') && $('.wstep.on')?.dataset.key === 'dados') renderReview();
 }
 
 function message() {
@@ -151,12 +183,13 @@ function message() {
 
 function validate() {
   const { m, any } = compute();
-  const err = t => { $('#sumErr').textContent = t; return false; };
+  const err = t => { $('#sumErr').textContent = t; $('#wErr').textContent = t; return false; };
   if (!any) return err('Escolha uma massa ou outros produtos.');
   if (m && itemsByKind('recheio').length && !state.rec.length) return err('Escolha pelo menos um recheio.');
-  if (!$('#fNome').value.trim()) { $('#fNome').focus(); return err('Coloque seu nome.'); }
+  const last = stepList().length - 1;
+  if (!$('#fNome').value.trim()) { if (state.step !== last) { state.step = last; showStep(); } setTimeout(() => $('#fNome').focus(), 50); return err('Coloque seu nome.'); }
   if (!S.whatsapp) return err('O WhatsApp da loja ainda não foi cadastrado.');
-  $('#sendBtn').href = waLink(message());
+  $$('.send-wa').forEach(x => x.href = waLink(message()));
   return true;
 }
 
@@ -167,57 +200,68 @@ function bindSite() {
   f.addEventListener('submit', e => e.preventDefault());
   f.addEventListener('change', e => {
     const t = e.target;
-    if (t.name === 'massa') state.massa = t.value;
+    if (t.name === 'massa') { state.massa = t.value; showStep(false); }
     if (t.name === 'rec') { state.rec = $$('[name=rec]:checked').map(x => x.value); $$('[name=rec]').forEach(x => x.disabled = !x.checked && state.rec.length >= S.maxRecheios); }
     if (t.name === 'adic') state.adic = $$('[name=adic]:checked').map(x => x.value);
+    $('#wErr').textContent = '';
     update();
   });
-  f.addEventListener('input', e => { if (['fNome', 'fData', 'fObs'].includes(e.target.id)) $('#sendBtn').href = waLink(message()) || '#'; });
+  f.addEventListener('input', e => { if (['fNome', 'fData', 'fObs'].includes(e.target.id)) $$('.send-wa').forEach(x => x.href = waLink(message()) || '#'); });
   f.addEventListener('click', e => {
-    const r = e.target.closest('.opt')?.querySelector('[name=massa]');
-    if (r && r.checked && state.massa === r.value && e.target.tagName !== 'INPUT') { e.preventDefault(); r.checked = false; state.massa = null; update(); return; }
+    const r = e.target.closest('.choice')?.querySelector('[name=massa]');
+    if (r && r.checked && state.massa === r.value && e.target.tagName !== 'INPUT') { e.preventDefault(); r.checked = false; state.massa = null; showStep(false); update(); return; }
     const kb = e.target.closest('[data-kg]');
     if (kb) { state.kg = r2(Math.min(kgMax(), Math.max(kgMin(), state.kg + Number(kb.dataset.kg) * kgStep()))); $('#kg').textContent = fmtKg(state.kg); update(); }
     const qb = e.target.closest('[data-q]');
-    if (qb) { const id = qb.dataset.q; state.qty[id] = Math.max(0, (state.qty[id] || 0) + Number(qb.dataset.d)); $('#q-' + CSS.escape(id)).textContent = state.qty[id]; update(); }
+    if (qb) { const id = qb.dataset.q; state.qty[id] = Math.max(0, (state.qty[id] || 0) + Number(qb.dataset.d)); $('#q-' + CSS.escape(id)).textContent = state.qty[id]; qb.closest('.qcard').classList.toggle('has', state.qty[id] > 0); update(); }
+    const go = e.target.closest('[data-goto]');
+    if (go && !go.disabled) { state.step = +go.dataset.goto; showStep(); }
   });
-  $('#sendBtn').addEventListener('click', e => { if (!validate()) e.preventDefault(); });
-  $('#products').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { showTab(b.dataset.go); goSec('cardapio'); } });
-  $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
-  $('#tabs').addEventListener('keydown', e => {
-    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    const ts = $$('.tab'), k = ts.indexOf(document.activeElement); if (k < 0) return;
-    const nx = ts[(k + (e.key === 'ArrowRight' ? 1 : -1) + ts.length) % ts.length]; showTab(nx.dataset.tab); nx.focus();
-  });
+  $('#wNext').onclick = () => { const er = stepError(); if (er) { $('#wErr').textContent = er; return; } state.step = Math.min(stepList().length - 1, state.step + 1); showStep(); };
+  $('#wPrev').onclick = () => { state.step = Math.max(0, state.step - 1); showStep(); };
+  $$('.send-wa').forEach(x => x.addEventListener('click', e => { if (!validate()) e.preventDefault(); }));
+  $('#products').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) showCat(b.dataset.go); });
   document.addEventListener('click', e => {
-    const a = e.target.closest('[data-sec],[data-go-sec]'); if (!a) return;
-    e.preventDefault(); goSec(a.dataset.sec || a.dataset.goSec);
+    const x = e.target.closest('[data-sec],[data-go-sec]'); if (!x) return;
+    e.preventDefault(); goSec(x.dataset.sec || x.dataset.goSec);
   });
-  $$('[data-wa]').forEach(a => a.addEventListener('click', e => { if (!S.whatsapp) { e.preventDefault(); toast('WhatsApp ainda não cadastrado.'); } }));
+  $$('[data-wa]').forEach(x => x.addEventListener('click', e => { if (!S.whatsapp) { e.preventDefault(); toast('WhatsApp ainda não cadastrado.'); } }));
+  new IntersectionObserver(es => es.forEach(en => document.body.classList.toggle('in-wiz', en.isIntersecting)), { threshold: 0.05 }).observe($('#monte'));
   window.addEventListener('scroll', () => {
     $('#nav').classList.toggle('scrolled', scrollY > 8);
     let cur = 'inicio';
-    for (const id of ['cardapio', 'monte', 'sobre']) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < 160) cur = id; }
-    $$('#links a').forEach(a => a.classList.toggle('on', a.dataset.sec === cur));
+    for (const id of ['cardapio', 'monte']) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < 160) cur = id; }
+    $$('#links a').forEach(x => x.classList.toggle('on', x.dataset.sec === cur));
   }, { passive: true });
 }
 
 // ================= ÁREA DA CONFEITEIRA =================
-let ptab = 'cardapio', authed = false, editCat = null, editItem = null, itemCat = null, pendingImg;
+let ptab = 'cardapio', authed = false, editCat = null, editItem = null, itemCat = null, pendingImg, selCat = null;
 
 function route() {
   const panel = location.hash === '#painel';
   $('#site').hidden = panel; $('#painel').hidden = !panel;
   document.body.classList.toggle('in-panel', panel);
-  $$('.nav .links, .nav .adm-link, .nav .btn-order').forEach(el => el.style.visibility = panel ? 'hidden' : '');
+  $$('.nav .links, .nav .btn-order').forEach(el => el.style.visibility = panel ? 'hidden' : '');
   window.scrollTo(0, 0);
   if (panel) { if (authed) renderPanel(); }
   else renderSite();
 }
 
+const PTITLE = { cardapio: 'Cardápio', loja: 'Loja e textos', regras: 'Preços e regras' };
 function renderPanel() {
-  $$('.ptab').forEach(t => t.setAttribute('aria-selected', t.dataset.ptab === ptab));
+  $$('.ptab[data-ptab]').forEach(t => t.setAttribute('aria-selected', t.dataset.ptab === ptab));
+  $('#pTitle').textContent = PTITLE[ptab];
+  renderStats();
   ({ cardapio: renderCatalog, loja: renderLoja, regras: renderRegras })[ptab]();
+}
+function renderStats() {
+  const hid = items.filter(i => i.active === false).length + cats.filter(c => c.active === false).length;
+  $('#pStats').innerHTML = `
+    <div class="stat"><small>Categorias</small><b>${cats.length}</b></div>
+    <div class="stat"><small>Itens</small><b>${items.length}</b></div>
+    <div class="stat"><small>Ocultos</small><b>${hid}</b></div>
+    ${S.whatsapp ? `<div class="stat"><small>WhatsApp</small><b style="font-size:16px;font-weight:500">+${esc(S.whatsapp)}</b></div>` : `<div class="stat warn"><small>WhatsApp</small><b>Não cadastrado · <a href="#" data-goptab="loja">cadastrar</a></b></div>`}`;
 }
 
 const ic = (id, attrs, label, cls = '') => `<button class="mini ${cls}" type="button" ${attrs} aria-label="${label}" title="${label}"><svg><use href="#${id}"/></svg></button>`;
@@ -225,37 +269,47 @@ const ic = (id, attrs, label, cls = '') => `<button class="mini ${cls}" type="bu
 function renderCatalog() {
   const q = ($('#pSearch')?.value || '').trim().toLowerCase();
   const list = [...cats].sort(byOrder);
-  const cards = list.map((c, n) => {
-    let its = itemsOf(c.id, true);
-    if (q) its = its.filter(i => (i.name + ' ' + i.desc).toLowerCase().includes(q));
-    if (q && !its.length && !c.name.toLowerCase().includes(q)) return '';
-    const off = c.active === false;
-    return `<div class="ccard ${off ? 'off' : ''}">
-      <div class="chead"><img src="${esc(c.img)}" alt="">
-        <div class="tx"><b>${esc(c.name)}${off ? '<span class="badge">oculta</span>' : ''}</b><small>${esc(KINDS[c.kind]?.short || '')} · ${itemsOf(c.id, true).length} itens</small></div>
-        ${ic('up', `data-cmv="${c.id}" data-dir="-1" ${n ? '' : 'disabled'}`, 'Subir categoria')}
-        ${ic('down', `data-cmv="${c.id}" data-dir="1" ${n < list.length - 1 ? '' : 'disabled'}`, 'Descer categoria')}
-        ${ic(off ? 'eyeoff' : 'eye', `data-chide="${c.id}"`, off ? 'Mostrar categoria' : 'Ocultar categoria')}
-        ${ic('edit', `data-ced="${c.id}"`, 'Editar categoria ' + esc(c.name))}
-        ${ic('del', `data-cdl="${c.id}"`, 'Excluir categoria ' + esc(c.name), 'del')}
-      </div>
-      ${its.length ? its.map((i, k) => `<div class="irow ${i.active === false ? 'off' : ''}">
-        <img src="${esc(i.img || c.img)}" alt="">
-        <div class="tx"><b>${esc(i.name)}${i.active === false ? '<span class="badge">oculto</span>' : ''}</b>${i.desc ? `<small>${esc(i.desc)}</small>` : ''}</div>
-        <span class="pr">${priceLabel(i)}</span>
-        ${q ? '' : ic('up', `data-imv="${i.id}" data-dir="-1" ${k ? '' : 'disabled'}`, 'Subir item')}
-        ${q ? '' : ic('down', `data-imv="${i.id}" data-dir="1" ${k < its.length - 1 ? '' : 'disabled'}`, 'Descer item')}
-        ${ic(i.active === false ? 'eyeoff' : 'eye', `data-ihide="${i.id}"`, i.active === false ? 'Mostrar item' : 'Ocultar item')}
-        ${ic('edit', `data-ied="${i.id}"`, 'Editar ' + esc(i.name))}
-        ${ic('del', `data-idl="${i.id}"`, 'Excluir ' + esc(i.name), 'del')}
-      </div>`).join('') : '<div class="empty-p">Nenhum item nesta categoria.</div>'}
-      <div class="cfoot"><button class="btn btn-ghost btn-sm" type="button" data-iadd="${c.id}">+ Adicionar item em ${esc(c.name)}</button></div>
+  if (!list.find(c => c.id === selCat)) selCat = list[0]?.id || null;
+  const irow = (i, k, its, c, sortable) => `<div class="irow ${i.active === false ? 'off' : ''}">
+      <img src="${esc(i.img || c.img)}" alt="">
+      <div class="tx"><b>${esc(i.name)}${i.active === false ? '<span class="badge">oculto</span>' : ''}</b><small>${q ? esc(c.name) + (i.desc ? ' · ' : '') : ''}${esc(i.desc || '')}</small></div>
+      <span class="pr">${priceLabel(i)}</span>
+      ${sortable ? ic('up', `data-imv="${i.id}" data-dir="-1" ${k ? '' : 'disabled'}`, 'Subir item') + ic('down', `data-imv="${i.id}" data-dir="1" ${k < its.length - 1 ? '' : 'disabled'}`, 'Descer item') : ''}
+      ${ic(i.active === false ? 'eyeoff' : 'eye', `data-ihide="${i.id}"`, i.active === false ? 'Mostrar item' : 'Ocultar item')}
+      ${ic('edit', `data-ied="${i.id}"`, 'Editar ' + esc(i.name))}
+      ${ic('del', `data-idl="${i.id}"`, 'Excluir ' + esc(i.name), 'del')}
     </div>`;
-  }).join('');
+  let detail;
+  if (q) {
+    const found = items.filter(i => (i.name + ' ' + (i.desc || '')).toLowerCase().includes(q));
+    detail = `<div class="cdetail"><div class="cd-head"><div class="tx"><h2>Busca: “${esc(q)}”</h2><small>${found.length} ${found.length === 1 ? 'item encontrado' : 'itens encontrados'}</small></div></div>
+      ${found.map(i => irow(i, 0, found, catOf(i.catId) || {}, false)).join('') || '<div class="empty-p">Nada encontrado.</div>'}</div>`;
+  } else if (selCat) {
+    const c = catOf(selCat), n = list.indexOf(c), its = itemsOf(c.id, true), off = c.active === false;
+    detail = `<div class="cdetail">
+      <div class="cd-head"><img src="${esc(c.img)}" alt="">
+        <div class="tx"><h2>${esc(c.name)}${off ? '<span class="badge">oculta</span>' : ''}</h2><small>${esc(KINDS[c.kind]?.label || '')}${c.desc ? ' · ' + esc(c.desc) : ''}</small></div>
+        <div class="cd-acts">
+          ${ic('up', `data-cmv="${c.id}" data-dir="-1" ${n ? '' : 'disabled'}`, 'Subir categoria')}
+          ${ic('down', `data-cmv="${c.id}" data-dir="1" ${n < list.length - 1 ? '' : 'disabled'}`, 'Descer categoria')}
+          ${ic(off ? 'eyeoff' : 'eye', `data-chide="${c.id}"`, off ? 'Mostrar categoria' : 'Ocultar categoria')}
+          ${ic('edit', `data-ced="${c.id}"`, 'Editar categoria ' + esc(c.name))}
+          ${ic('del', `data-cdl="${c.id}"`, 'Excluir categoria ' + esc(c.name), 'del')}
+        </div></div>
+      ${its.length ? its.map((i, k) => irow(i, k, its, c, true)).join('') : '<div class="empty-p">Nenhum item nesta categoria ainda.</div>'}
+      <div class="cd-bar"><span>${its.length} ${its.length === 1 ? 'item' : 'itens'}</span><button class="btn btn-pink btn-sm" type="button" data-iadd="${c.id}">+ Adicionar item</button></div>
+    </div>`;
+  } else detail = '<div class="cdetail"><div class="empty-p">Crie a primeira categoria do cardápio.</div></div>';
   const hadFocus = document.activeElement?.id === 'pSearch';
   $('#pBody').innerHTML = `
-    <div class="toolbar"><input class="input" id="pSearch" type="search" placeholder="Buscar item…" value="${esc(q)}" aria-label="Buscar item"><button class="btn btn-pink btn-sm" type="button" data-cadd>+ Nova categoria</button></div>
-    ${cards || '<div class="cfg" style="text-align:center;color:var(--soft)">Nada encontrado.</div>'}`;
+    <div class="toolbar"><input class="input" id="pSearch" type="search" placeholder="Buscar item em todo o cardápio…" value="${esc(q)}" aria-label="Buscar item"></div>
+    <div class="cat-layout">
+      <div class="clist" role="list">
+        ${list.map(c => `<button class="cbtn ${c.active === false ? 'off' : ''}" type="button" data-csel="${c.id}" aria-current="${!q && c.id === selCat}"><img src="${esc(c.img)}" alt=""><span><b>${esc(c.name)}</b><small>${itemsOf(c.id, true).length} itens${c.active === false ? ' · oculta' : ''}</small></span></button>`).join('')}
+        <button class="cadd" type="button" data-cadd>+ Nova categoria</button>
+      </div>
+      ${detail}
+    </div>`;
   if (hadFocus) { const s = $('#pSearch'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
 }
 
@@ -265,6 +319,7 @@ async function swapOrder(arr, id, dir, save) {
   [arr[a], arr[b]] = [arr[b], arr[a]]; arr.forEach((x, k) => x.order = k);
   renderCatalog(); await Promise.all(arr.map(save));
 }
+const refresh = () => { renderStats(); renderCatalog(); };
 
 // ---- Categoria ----
 function openCat(c) {
@@ -286,7 +341,7 @@ async function submitCat(e) {
   const c = { ...(editCat || { order: cats.length ? Math.max(...cats.map(x => x.order ?? 0)) + 1 : 0, img: 'img/cat-massas.jpg' }), name, kind: $('#cKind').value, desc: $('#cDesc').value.trim(), active: $('#cActive').checked };
   if (pendingImg) c.img = pendingImg;
   $('#cSave').disabled = true;
-  try { await saveCategory(c); const k = cats.findIndex(x => x.id === c.id); if (k >= 0) cats[k] = c; else cats.push(c); $('#catDlg').close(); renderCatalog(); toast(editCat ? 'Categoria atualizada' : 'Categoria criada'); }
+  try { await saveCategory(c); const k = cats.findIndex(x => x.id === c.id); if (k >= 0) cats[k] = c; else cats.push(c); $('#catDlg').close(); selCat = c.id; refresh(); toast(editCat ? 'Categoria atualizada' : 'Categoria criada'); }
   catch (err) { console.error(err); $('#cErr').textContent = 'Não foi possível salvar. Verifique a internet.'; }
   finally { $('#cSave').disabled = false; }
 }
@@ -319,7 +374,7 @@ async function submitItem(e) {
     name, desc: $('#iDesc').value.trim(), price: kind.price ? price : null, perKg: kind.perKg ? $('#iPerKg').checked : false, active: $('#iActive').checked };
   if (pendingImg !== undefined) it.img = pendingImg;
   $('#iSave').disabled = true;
-  try { await saveItem(it); const k = items.findIndex(x => x.id === it.id); if (k >= 0) items[k] = it; else items.push(it); $('#itemDlg').close(); renderCatalog(); toast(editItem ? 'Item atualizado' : 'Item adicionado'); }
+  try { await saveItem(it); const k = items.findIndex(x => x.id === it.id); if (k >= 0) items[k] = it; else items.push(it); $('#itemDlg').close(); refresh(); toast(editItem ? 'Item atualizado' : 'Item adicionado'); }
   catch (err) { console.error(err); $('#iErr').textContent = 'Não foi possível salvar. Verifique a internet.'; }
   finally { $('#iSave').disabled = false; }
 }
@@ -334,11 +389,6 @@ function renderLoja() {
       ${fld('sTag', 'Frase do topo', S.tagline)}
       <div class="field"><label>Foto do topo</label><div class="imgpick"><img id="sHeroPrev" src="${esc(S.heroImg)}" alt=""><input type="file" id="sHero" accept="image/*" hidden><button type="button" class="btn btn-ghost btn-sm" data-pick="sHero">Trocar foto</button></div></div>
     </div>
-    <div class="cfg"><h3>Sobre a Confeitaria</h3>
-      ${fld('sSobreT', 'Frase de destaque', S.sobreTitulo)}
-      <div class="field"><label for="sSobre">Texto</label><textarea class="input" id="sSobre" rows="3">${esc(S.sobre)}</textarea></div>
-      <div class="field"><label>Foto</label><div class="imgpick"><img id="sSobreImgPrev" src="${esc(S.sobreImg)}" alt=""><input type="file" id="sSobreImg" accept="image/*" hidden><button type="button" class="btn btn-ghost btn-sm" data-pick="sSobreImg">Trocar foto</button></div></div>
-    </div>
     ${MODE === 'local' ? `<div class="cfg"><h3>Senha da Área da confeiteira</h3>
       <div class="two"><div class="field"><label for="sNewPass">Nova senha</label><input class="input" id="sNewPass" type="password" autocomplete="new-password" placeholder="deixe em branco para manter"></div>
       <div class="field"><label for="sNewPass2">Repita a nova senha</label><input class="input" id="sNewPass2" type="password" autocomplete="new-password"></div></div>
@@ -351,7 +401,7 @@ function renderLoja() {
   </form>`;
   const imgs = {};
   $$('#lojaForm [data-pick]').forEach(b => b.onclick = () => $('#' + b.dataset.pick).click());
-  ['sHero', 'sSobreImg'].forEach(id => $('#' + id).onchange = async e => { const f = e.target.files[0]; if (!f) return; imgs[id] = await resizeImage(f, 1200); $('#' + id + 'Prev').src = imgs[id]; });
+  ['sHero'].forEach(id => $('#' + id).onchange = async e => { const f = e.target.files[0]; if (!f) return; imgs[id] = await resizeImage(f, 1200); $('#' + id + 'Prev').src = imgs[id]; });
   $('#lojaForm').onsubmit = async e => {
     e.preventDefault();
     let wa = $('#sWa').value.replace(/\D/g, ''); if (wa && !wa.startsWith('55') && wa.length <= 11) wa = '55' + wa;
@@ -362,7 +412,7 @@ function renderLoja() {
       if (np !== $('#sNewPass2').value) return ($('#sPassErr').textContent = 'As senhas não são iguais.');
       extra.senhaHash = await hashPass(np); try { sessionStorage.setItem(SKEY, extra.senhaHash); } catch {}
     }
-    await persist({ ...extra, storeName: $('#sName').value.trim() || 'Alexia Vitória', whatsapp: wa, tagline: $('#sTag').value.trim(), sobreTitulo: $('#sSobreT').value.trim(), sobre: $('#sSobre').value.trim(), avisoSinal: $('#sSinal').value.trim(), avisoAdereços: $('#sAd').value.trim(), ...(imgs.sHero ? { heroImg: imgs.sHero } : {}), ...(imgs.sSobreImg ? { sobreImg: imgs.sSobreImg } : {}) });
+    await persist({ ...extra, storeName: $('#sName').value.trim() || 'Alexia Vitória', whatsapp: wa, tagline: $('#sTag').value.trim(), avisoSinal: $('#sSinal').value.trim(), avisoAdereços: $('#sAd').value.trim(), ...(imgs.sHero ? { heroImg: imgs.sHero } : {}) });
     renderLoja();
   };
 }
@@ -393,33 +443,35 @@ function renderRegras() {
 }
 async function persist(patch) {
   const next = { ...S, ...patch };
-  try { await saveSettings(next); S = next; toast('Salvo'); } catch (err) { console.error(err); toast('Não foi possível salvar'); }
+  try { await saveSettings(next); S = next; renderStats(); toast('Salvo'); } catch (err) { console.error(err); toast('Não foi possível salvar'); }
 }
 
 function bindPanel() {
   $('#pTest').hidden = MODE !== 'local';
-  $('#ptabs').onclick = e => { const b = e.target.closest('[data-ptab]'); if (b) { ptab = b.dataset.ptab; renderPanel(); } };
+  $('#ptabs').onclick = e => { const b = e.target.closest('[data-ptab]'); if (b) { ptab = b.dataset.ptab; renderPanel(); window.scrollTo(0, 0); } };
+  $('#pStats').addEventListener('click', e => { const x = e.target.closest('[data-goptab]'); if (x) { e.preventDefault(); ptab = x.dataset.goptab; renderPanel(); } });
   $('#pBody').addEventListener('input', e => { if (e.target.id === 'pSearch') renderCatalog(); });
   $('#pBody').addEventListener('click', async e => {
     const t = e.target.closest('button'); if (!t || t.disabled) return;
     const d = t.dataset;
-    if (d.cadd !== undefined) openCat(null);
+    if (d.csel) { selCat = d.csel; if ($('#pSearch')) $('#pSearch').value = ''; renderCatalog(); }
+    else if (d.cadd !== undefined) openCat(null);
     else if (d.ced) openCat(catOf(d.ced));
     else if (d.cdl) {
       const c = catOf(d.cdl), n = itemsOf(c.id, true).length;
       if (!(await ask(`Excluir a categoria “${c.name}”?`, n ? `Os ${n} itens dela também serão excluídos.` : ''))) return;
-      await deleteCategory(c.id, items); cats = cats.filter(x => x.id !== c.id); items = items.filter(i => i.catId !== c.id); renderCatalog(); toast('Categoria excluída');
+      await deleteCategory(c.id, items); cats = cats.filter(x => x.id !== c.id); items = items.filter(i => i.catId !== c.id); refresh(); toast('Categoria excluída');
     }
-    else if (d.chide) { const c = catOf(d.chide); c.active = c.active === false; await saveCategory(c); renderCatalog(); toast(c.active ? 'Categoria visível no site' : 'Categoria ocultada'); }
+    else if (d.chide) { const c = catOf(d.chide); c.active = c.active === false; await saveCategory(c); refresh(); toast(c.active ? 'Categoria visível no site' : 'Categoria ocultada'); }
     else if (d.cmv) await swapOrder([...cats].sort(byOrder), d.cmv, +d.dir, saveCategory);
     else if (d.iadd) openItem(null, d.iadd);
     else if (d.ied) openItem(items.find(i => i.id === d.ied));
     else if (d.idl) {
       const it = items.find(i => i.id === d.idl);
       if (!(await ask(`Excluir “${it.name}”?`))) return;
-      await deleteItem(it.id); items = items.filter(i => i.id !== it.id); renderCatalog(); toast('Item excluído');
+      await deleteItem(it.id); items = items.filter(i => i.id !== it.id); refresh(); toast('Item excluído');
     }
-    else if (d.ihide) { const it = items.find(i => i.id === d.ihide); it.active = it.active === false; await saveItem(it); renderCatalog(); toast(it.active ? 'Item visível no site' : 'Item ocultado'); }
+    else if (d.ihide) { const it = items.find(i => i.id === d.ihide); it.active = it.active === false; await saveItem(it); refresh(); toast(it.active ? 'Item visível no site' : 'Item ocultado'); }
     else if (d.imv) { const it = items.find(i => i.id === d.imv); await swapOrder(itemsOf(it.catId, true), d.imv, +d.dir, saveItem); }
   });
   $('#catForm').addEventListener('submit', submitCat);
@@ -481,6 +533,7 @@ function setAuthed(v, render = true) {
   authed = v;
   const first = MODE === 'local' && !S.senhaHash;
   $('#loginForm').hidden = v; $('#pApp').hidden = !v; $('#logout').hidden = !v;
+  $('#pShell').classList.toggle('locked', !v);
   $('#pTest').hidden = MODE !== 'local' || !v;
   $('#ownerLink').hidden = !v;
   $('#noWa').hidden = !!S.whatsapp || !v || location.hash === '#painel';

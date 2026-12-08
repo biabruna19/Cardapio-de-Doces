@@ -20,11 +20,8 @@ export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().to
 export const DEFAULT_SETTINGS = {
   storeName: 'Alexia Vitória',
   tagline: 'Escolha os sabores, recheios e decorações e faça sua encomenda de forma simples.',
-  sobreTitulo: 'Doce feito com amor, em cada detalhe',
-  sobre: 'Cada bolo e cada docinho é feito à mão, com ingredientes selecionados e muito carinho, para deixar o seu momento ainda mais especial.',
   whatsapp: '',
   heroImg: 'img/hero.jpg',
-  sobreImg: 'img/sobre.jpg',
   docinhoPrecoPequeno: 1.00,
   docinhoPrecoCento: 0.85,
   docinhoPasso: 10,

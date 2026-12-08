@@ -2,11 +2,11 @@
 
 ## O que tem no site
 
-- **O site** (para os clientes): topo com o bolo, *Nossos Produtos*, cardápio em abas, *Monte seu pedido* (calcula o valor e envia o pedido pronto para o WhatsApp), *Sobre a Confeitaria* e o botão do WhatsApp.
+- **O site** (para os clientes): topo com o bolo, *Nossos produtos*, o cardápio completo em formato de menu, *Monte seu pedido* (passo a passo que calcula o valor e envia o pedido pronto para o WhatsApp) e o botão do WhatsApp.
 - **A Área da confeiteira**, que não aparece para os clientes. A dona acessa pelo endereço **`seu-site/admin`** (salve nos favoritos). Depois do primeiro login, aparece só no aparelho dela um botão **“Editar site”**. Tem cadastro completo:
   - **Categorias:** criar (ex.: “Bolos de pote”), editar nome, foto e tipo, ocultar, mudar a ordem e excluir.
   - **Itens:** adicionar, editar (nome, descrição, preço, foto), ocultar, mudar a ordem, excluir e buscar.
-  - **Loja e textos:** nome, WhatsApp, frase do topo, fotos do topo e do “Sobre”, textos e avisos.
+  - **Loja e textos:** nome, WhatsApp, frase e foto do topo e avisos.
   - **Preços e regras:** preço dos docinhos, de quanto em quanto, máximo de recheios e peso mínimo do bolo.
 
 Tipos de categoria: *massa* (preço por kg, o cliente escolhe uma), *recheio* (sem preço), *adicional* (preço fixo ou por kg), *docinhos* (preço pela quantidade total) e *produto por unidade* (preço por unidade, com quantidade).

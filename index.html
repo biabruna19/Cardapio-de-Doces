@@ -299,6 +299,163 @@ body.in-panel .owner-pill{display:none}
 .chead .tx b{font-weight:600;font-size:19px}
 .cfg h3{font-weight:400;font-size:22px}
 @media(max-width:560px){.ribbon .track{font-size:12.5px;letter-spacing:.18em}.prod span{font-size:13px;letter-spacing:.12em}}
+
+/* ================= NOVO CARDÁPIO (folha de menu) ================= */
+.menu-sheet{position:relative;max-width:1000px;margin:0 auto;background:#FFFBF7;border:1px solid #F0D9CB;border-radius:30px;padding:54px clamp(22px,5vw,64px) 40px;box-shadow:0 24px 60px rgba(74,42,28,.08)}
+.menu-sheet:before{content:"";position:absolute;inset:12px;border:1px dashed #E7C3B1;border-radius:22px;pointer-events:none}
+.ms-orn{position:absolute;left:50%;top:22px;width:120px;transform:translateX(-50%)}
+.ms-cols{columns:2;column-gap:64px;position:relative}
+@media(max-width:780px){.ms-cols{columns:1}}
+.mcat{break-inside:avoid;margin:0 0 38px;padding:16px 16px 6px;margin-left:-16px;margin-right:-16px;border-radius:18px;transition:background .6s}
+.mcat.flash{background:#F8E6DA}
+.mcat-h{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.mcat-h img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 4px 12px rgba(74,42,28,.15);flex:none}
+.mcat-h h3{font-family:Josefin,Jost,sans-serif;font-weight:600;font-size:15px;letter-spacing:.2em;text-transform:uppercase;line-height:1.3}
+.mcat-h small{display:block;font-family:Allura,cursive;font-size:22px;letter-spacing:0;text-transform:none;color:#8A4B3A;font-weight:400;line-height:1}
+.mcat-rule{height:1px;background:linear-gradient(90deg,var(--rose),transparent);margin:10px 0 6px}
+.mrow{display:flex;align-items:baseline;gap:8px;padding:9px 0}
+.mrow .n{font-size:16px}
+.mrow .n small{display:block;font-size:13px;color:var(--soft);font-weight:300}
+.mrow .lead{flex:1;border-bottom:2px dotted #E2C4B4;transform:translateY(-5px);min-width:16px}
+.mrow b{font-family:Josefin,Jost,sans-serif;font-weight:600;font-size:16px;white-space:nowrap}
+.mflav{font-size:16px;line-height:2.05;padding-top:4px}
+.mflav span{white-space:nowrap}
+.mflav span:not(:last-child):after{content:"♥";color:#E2A893;font-size:10px;margin:0 10px;vertical-align:2px}
+.mnote{font-size:13px;color:var(--soft);font-style:italic;margin-top:8px}
+.mprice{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.mprice span{background:#4A2A1C;color:#F7E1D3;border-radius:999px;padding:7px 16px;font-size:13.5px}
+.mprice b{font-family:Josefin,Jost,sans-serif;font-weight:600}
+.ms-foot{text-align:center;font-size:13.5px;color:var(--soft);border-top:1px dashed #E7C3B1;padding-top:18px;margin-top:4px}
+.menu-cta{text-align:center;margin-top:28px}
+
+/* ================= NOVO PEDIDO (passo a passo) ================= */
+.wiz{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:30px;align-items:start}
+@media(max-width:900px){.wiz{grid-template-columns:minmax(0,1fr)}}
+.wiz-progress{list-style:none;display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.wiz-progress::-webkit-scrollbar{display:none}
+.wiz-progress li{flex:1;min-width:86px}
+.wiz-progress button{width:100%;border:0;background:none;cursor:pointer;text-align:left;padding:0;color:var(--soft);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-family:Josefin,Jost,sans-serif}
+.wiz-progress button:disabled{cursor:default}
+.wiz-progress .bar{display:block;height:5px;border-radius:9px;background:#EED7C9;margin-bottom:8px;overflow:hidden;position:relative}
+.wiz-progress .bar:after{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.wiz-progress li.done .bar:after,.wiz-progress li.on .bar:after{transform:scaleX(1)}
+.wiz-progress li.on .bar:after{background:#C98E7E}
+.wiz-progress li.on button,.wiz-progress li.done button{color:var(--ink)}
+.wiz-card{background:#FFFBF7;border:1px solid #F0D9CB;border-radius:26px;box-shadow:0 18px 44px rgba(74,42,28,.07);overflow:hidden}
+.wstep{display:none;padding:30px clamp(18px,4vw,36px) 26px;animation:wfade .35s}
+.wstep.on{display:block}
+@keyframes wfade{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.wstep .wnum{font-family:Allura,cursive;font-size:30px;color:#C98E7E;line-height:1}
+.wstep h4{font-family:Josefin,Jost,sans-serif;font-weight:400;font-size:clamp(24px,3vw,30px);line-height:1.15;margin:2px 0 4px}
+.wstep .hint{margin-bottom:20px}
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+@media(max-width:560px){.choices{grid-template-columns:1fr 1fr;gap:10px}}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice span{display:flex;flex-direction:column;gap:2px;height:100%;background:#fff;border:1.5px solid #F0D9CB;border-radius:18px;padding:14px 40px 14px 16px;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s;font-size:15.5px}
+.choice span small{color:var(--soft);font-size:13px}
+.choice span:after{content:"";position:absolute;right:14px;top:14px;width:20px;height:20px;border-radius:50%;border:1.5px solid #DDBBAA;background:#fff center/14px no-repeat}
+.choice input:checked+span{border-color:var(--ink);box-shadow:0 8px 20px rgba(74,42,28,.12);transform:translateY(-1px)}
+.choice input:checked+span:after{background-color:var(--ink);border-color:var(--ink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23FBEDE3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.choice input:disabled+span{opacity:.4;cursor:not-allowed}
+.choice input:focus-visible+span{outline:2px solid var(--rose);outline-offset:2px}
+.choice.photo span{padding:0 0 12px;overflow:hidden}
+.choice.photo img{width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:8px}
+.choice.photo span b,.choice.photo span small{padding:0 14px}
+.choice.photo span b{font-weight:500}
+.kgbox{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px;background:#F8E6DA;border-radius:18px;padding:14px 16px 14px 20px}
+.kgbox b{font-family:Josefin,Jost,sans-serif;font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:13px;display:block}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.qcard{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1.5px solid #F0D9CB;border-radius:16px;padding:8px 8px 8px 16px;font-size:15px;transition:border-color .15s}
+.qcard.has{border-color:var(--ink)}
+.qcard small{display:block;color:var(--soft);font-size:12.5px}
+.qcard .stepper output{min-width:42px}.qcard .stepper button{width:36px;height:36px}
+.qinfo{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.qinfo span{background:#F8E6DA;border-radius:999px;padding:6px 14px;font-size:13px}
+.review{list-style:none;background:#F8E6DA;border-radius:18px;padding:6px 18px;margin-bottom:18px}
+.review li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed #E2C4B4;font-size:15px}
+.review li:last-child{border-bottom:0}
+.review li.sub{color:var(--soft);font-size:13.5px;padding-top:0}
+.review .tot{font-family:Josefin,Jost,sans-serif;font-weight:600;font-size:18px}
+.wiz-nav{display:flex;align-items:center;gap:12px;padding:16px clamp(18px,4vw,36px);border-top:1px solid #F0D9CB;background:#FFF8F2}
+.wiz-tot{flex:1;text-align:center;line-height:1.1}
+.wiz-tot small{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.wiz-tot strong{font-family:Josefin,Jost,sans-serif;font-weight:600;font-size:20px}
+.wiz-err{padding:0 clamp(18px,4vw,36px) 12px;margin:0;color:#B4442E;background:#FFF8F2}
+.wiz-err:empty{display:none}
+@media(min-width:901px){.wiz-tot{visibility:hidden}}
+.wiz-tot .sm{display:none}
+@media(max-width:560px){.wiz-tot .lg{display:none}.wiz-tot .sm{display:inline}.wiz-nav{gap:8px;padding:12px 14px}.wiz-tot strong{font-size:18px}}
+@media(max-width:900px){body.in-wiz .wa-float{opacity:0;pointer-events:none;transform:scale(.8)}}
+@media(max-width:900px){.wiz .summary{display:none}.wiz-nav{position:sticky;bottom:0;z-index:5;box-shadow:0 -8px 20px rgba(74,42,28,.08)}.wiz-nav .btn{padding:12px 16px;font-size:14px}}
+
+/* ================= NOVA ÁREA DA CONFEITEIRA ================= */
+body.in-panel .nav{display:none}
+.ptab .sm{display:none}
+#painel{padding:0;min-height:100vh}
+#painel .wrap{max-width:none}
+.p-shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.p-shell.locked{grid-template-columns:minmax(0,1fr)}
+.p-shell.locked .p-side,.p-shell.locked .p-head{display:none}
+.p-side{background:#4A2A1C;color:#F7E1D3;padding:26px 16px;display:flex;flex-direction:column;gap:8px;position:sticky;top:0;height:100vh}
+.p-logo{width:120px;margin:0 auto 18px;filter:brightness(0) invert(.93) sepia(.25)}
+.p-nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.ptab,.p-out{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:#E9CDBD;font-size:14.5px;padding:12px 14px;border-radius:14px;cursor:pointer;text-decoration:none;text-align:left;font-family:Jost,sans-serif}
+.ptab svg,.p-out svg{width:20px;height:20px;flex:none}
+.ptab:hover,.p-out:hover{background:rgba(247,225,211,.08);color:#fff}
+.ptab[aria-selected=true]{background:#F7E1D3;color:#4A2A1C;font-weight:500}
+.p-site{margin-top:auto}
+.p-main{padding:30px clamp(16px,4vw,44px) 60px;min-width:0}
+.p-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.p-eyebrow{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--rose);margin-bottom:6px}
+.p-head h1{font-family:Josefin,Jost,sans-serif;font-weight:300;font-size:clamp(30px,3.6vw,40px);line-height:1.05}
+.p-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.stat{background:#FFFBF7;border:1px solid #F0D9CB;border-radius:18px;padding:14px 16px}
+.stat small{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.stat b{font-family:Josefin,Jost,sans-serif;font-weight:600;font-size:26px;line-height:1.3}
+.stat.warn{background:#FFF4D6;border-color:#F1DDA5}
+.stat.warn b{font-size:15px;font-weight:500}
+.stat a{color:inherit}
+.cat-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
+.clist{background:#FFFBF7;border:1px solid #F0D9CB;border-radius:20px;padding:8px;display:flex;flex-direction:column;gap:2px;position:sticky;top:20px}
+.cbtn{display:flex;align-items:center;gap:10px;border:0;background:none;border-radius:14px;padding:8px;cursor:pointer;text-align:left;width:100%}
+.cbtn img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
+.cbtn span{flex:1;min-width:0}
+.cbtn b{display:block;font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbtn small{font-size:12px;color:var(--soft)}
+.cbtn:hover{background:#F8E6DA}
+.cbtn[aria-current=true]{background:#4A2A1C;color:#F7E1D3}
+.cbtn[aria-current=true] small{color:#E2C4B4}
+.cbtn.off{opacity:.55}
+.cadd{margin-top:6px;border:1.5px dashed #DDBBAA;color:var(--ink);background:none;border-radius:14px;padding:10px;cursor:pointer;font-size:14px}
+.cadd:hover{background:#F8E6DA}
+.cdetail{background:#FFFBF7;border:1px solid #F0D9CB;border-radius:22px;overflow:hidden}
+.cd-head{display:flex;gap:16px;align-items:center;padding:18px;background:linear-gradient(90deg,#F8E6DA,#FFFBF7);flex-wrap:wrap}
+.cd-head img{width:76px;height:76px;border-radius:18px;object-fit:cover;flex:none}
+.cd-head .tx{flex:1;min-width:160px}
+.cd-head h2{font-family:Josefin,Jost,sans-serif;font-weight:400;font-size:24px;line-height:1.1}
+.cd-head small{color:var(--soft);font-size:13px;display:block;margin-top:4px}
+.cd-acts{display:flex;gap:2px;align-items:center}
+.cd-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid #F3E5DB;flex-wrap:wrap}
+.cd-bar span{font-size:13px;color:var(--soft)}
+@media(max-width:900px){
+  .p-shell{grid-template-columns:minmax(0,1fr);min-height:0}
+  .p-side{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;flex-direction:row;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:40;gap:0}
+  .p-logo{display:none}
+  .p-nav{flex-direction:row;gap:0}
+  .ptab,.p-out{flex-direction:column;gap:3px;font-size:11px;padding:8px 4px;text-align:center;justify-content:center}
+  .p-site{margin-top:0}
+  .p-out{width:auto;flex:0 0 64px}
+  .p-main{padding-bottom:110px}
+  .ptab .lg{display:none}.ptab .sm{display:inline}
+  body.in-panel .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .p-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cat-layout{grid-template-columns:minmax(0,1fr)}
+  .clist{position:static;flex-direction:row;overflow-x:auto;padding:6px}
+  .cbtn{flex:none;width:auto;padding:6px 12px 6px 6px}
+  .cbtn b{max-width:140px}
+  .cadd{flex:none;margin:0;padding:8px 14px}
+}
 </style>
 </head>
 <body>
@@ -312,6 +469,12 @@ body.in-panel .owner-pill{display:none}
   <symbol id="down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></symbol>
   <symbol id="eye" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
   <symbol id="eyeoff" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M5 6h14M5 12h14M5 18h9"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 10l1.5-5h13L20 10M4 10h16v9H4zM9 19v-5h6v5"/></symbol>
+  <symbol id="i-rules" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2" fill="#FFFBF7" stroke="currentColor" stroke-width="1.7"/><circle cx="15" cy="12" r="2" fill="#FFFBF7" stroke="currentColor" stroke-width="1.7"/><circle cx="8" cy="17" r="2" fill="#FFFBF7" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-eye2" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 </svg>
 
 <div id="noWa" class="no-wa" hidden>Só você vê este aviso: o WhatsApp da loja ainda não foi cadastrado. <a href="#painel">Cadastrar agora</a></div>
@@ -324,7 +487,6 @@ body.in-panel .owner-pill{display:none}
       <a href="#" data-sec="inicio" class="on">Início</a>
       <a href="#" data-sec="cardapio">Cardápio</a>
       <a href="#" data-sec="monte">Monte seu bolo</a>
-      <a href="#" data-sec="sobre">Sobre</a>
     </div>
     <a href="#" class="btn btn-pink btn-order" data-wa><svg class="i"><use href="#wa"/></svg><span>Fazer encomenda</span></a>
   </div>
@@ -360,40 +522,41 @@ body.in-panel .owner-pill{display:none}
 <section class="block" id="cardapio" style="padding-top:12px">
   <div class="wrap">
     <div class="title"><h2>Nosso <i>cardápio</i></h2></div>
-    <div class="menu-box">
-      <div class="tabs" role="tablist" id="tabs"></div>
-      <div id="panes"></div>
-      <div class="menu-cta"><a href="#" data-go-sec="monte" class="btn btn-ghost">Montar meu pedido</a></div>
+    <div class="menu-sheet">
+      <svg class="ms-orn" viewBox="0 0 120 20" aria-hidden="true"><path d="M2 10h44M74 10h44" stroke="#C98E7E" stroke-width="1"/><path d="M60 17c-5-4-8-6.5-8-10a4 4 0 0 1 8-1.3 4 4 0 0 1 8 1.3c0 3.5-3 6-8 10z" fill="none" stroke="#C98E7E" stroke-width="1.3"/></svg>
+      <div class="ms-cols" id="menuSheet"></div>
+      <p class="ms-foot" id="msFoot"></p>
     </div>
+    <div class="menu-cta"><a href="#" data-go-sec="monte" class="btn btn-pink" style="padding:15px 28px">Montar meu pedido <span aria-hidden="true">→</span></a></div>
   </div>
 </section>
 
 <section class="block" id="monte" style="padding-top:20px">
   <div class="wrap">
     <div class="title"><h2>Monte seu <i>pedido</i></h2></div>
-    <form class="builder" id="builder" novalidate>
-      <div id="steps"></div>
+    <form class="wiz" id="builder" novalidate>
+      <div class="wiz-main">
+        <ol class="wiz-progress" id="wizProgress" aria-label="Etapas do pedido"></ol>
+        <div class="wiz-card">
+          <div id="steps"></div>
+          <div class="wiz-nav">
+            <button type="button" class="btn btn-ghost" id="wPrev">← Voltar</button>
+            <div class="wiz-tot"><small><span class="lg">Total estimado</span><span class="sm">Total</span></small><strong id="wTotal">R$ 0,00</strong></div>
+            <button type="button" class="btn btn-pink" id="wNext">Continuar →</button>
+            <a class="btn btn-wa send-wa" id="wSend" href="#" target="_blank" rel="noopener" hidden><svg class="i"><use href="#wa"/></svg>Enviar</a>
+          </div>
+          <p class="err wiz-err" id="wErr" role="alert"></p>
+        </div>
+      </div>
       <aside class="summary" aria-live="polite">
         <h4>Seu pedido</h4>
         <ul id="sumList"></ul>
         <div class="total"><span>Total estimado</span><strong id="sumTotal">R$ 0,00</strong></div>
         <p class="note2" id="sumNote"></p>
-        <a class="btn btn-wa" id="sendBtn" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#wa"/></svg>Enviar pedido no WhatsApp</a>
+        <a class="btn btn-wa send-wa" id="sendBtn" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#wa"/></svg>Enviar pedido no WhatsApp</a>
         <p class="err" id="sumErr"></p>
       </aside>
     </form>
-  </div>
-</section>
-
-<section class="block" id="sobre" style="padding-top:20px">
-  <div class="wrap about">
-    <div class="about-img"><img id="sobreImg" src="img/sobre.jpg" alt="Bolo de chocolate com raspas de chocolate branco"></div>
-    <div>
-      <h2>Sobre a <i>confeitaria</i></h2>
-      <p class="lead"><span id="sobreTitulo"></span> <svg class="i" style="width:18px;vertical-align:-2px"><use href="#heart"/></svg></p>
-      <p class="txt" id="sobreTxt"></p>
-      <a href="#" data-go-sec="cardapio" class="btn btn-ghost">Ver cardápio</a>
-    </div>
   </div>
 </section>
 
@@ -418,28 +581,39 @@ body.in-panel .owner-pill{display:none}
 
 <!-- ================= ÁREA DA CONFEITEIRA ================= -->
 <main id="painel" hidden>
-  <div class="wrap">
-    <div class="p-top"><h1>Área da confeiteira</h1><a href="#" class="btn btn-ghost btn-sm">← Ver o site</a><button class="btn btn-ghost btn-sm" id="logout" hidden>Sair</button></div>
-    <p class="p-sub">Cadastre, edite, oculte ou exclua categorias e itens. Tudo aparece no site na hora.</p>
-    <div class="p-test" id="pTest" hidden><span><b>Modo de teste:</b> as alterações ficam salvas só neste aparelho. Para valerem para todos os clientes, configure o Firebase (veja o LEIA-ME).</span><button class="btn btn-ghost btn-sm" id="resetLocal">Restaurar cardápio original</button></div>
+  <div class="p-shell locked" id="pShell">
+    <aside class="p-side" aria-label="Menu da Área da confeiteira">
+      <img class="p-logo" src="img/logo.png" alt="Alexia Vitória">
+      <nav class="p-nav" id="ptabs" role="tablist">
+        <button class="ptab" role="tab" data-ptab="cardapio" aria-selected="true"><svg><use href="#i-menu"/></svg><span>Cardápio</span></button>
+        <button class="ptab" role="tab" data-ptab="loja" aria-selected="false"><svg><use href="#i-store"/></svg><span class="lg">Loja e textos</span><span class="sm">Loja</span></button>
+        <button class="ptab" role="tab" data-ptab="regras" aria-selected="false"><svg><use href="#i-rules"/></svg><span class="lg">Preços e regras</span><span class="sm">Preços</span></button>
+        <a class="ptab p-site" href="#"><svg><use href="#i-eye2"/></svg><span class="lg">Ver site</span><span class="sm">Site</span></a>
+      </nav>
+      <button class="p-out" id="logout" hidden><svg><use href="#i-out"/></svg><span>Sair</span></button>
+    </aside>
+    <section class="p-main">
+      <header class="p-head">
+        <div><p class="p-eyebrow">Área da confeiteira <svg class="i" style="width:14px;vertical-align:-2px"><use href="#heart"/></svg></p><h1 id="pTitle">Cardápio</h1></div>
+        <a href="#" class="btn btn-ghost btn-sm p-back">← Ver o site</a>
+      </header>
+      <div class="p-test" id="pTest" hidden><span><b>Modo de teste:</b> as alterações ficam salvas só neste aparelho.</span><button class="btn btn-ghost btn-sm" id="resetLocal">Restaurar cardápio original</button></div>
 
-    <form class="login" id="loginForm" hidden>
-      <h2 id="lTitle">Entrar</h2><p class="hint" id="lHint" style="margin-bottom:16px"></p>
-      <div class="field" id="lEmailW"><label for="lEmail">E-mail</label><input class="input" id="lEmail" type="email" autocomplete="username"></div>
-      <div class="field"><label for="lPass">Senha</label><input class="input" id="lPass" type="password" autocomplete="current-password"></div>
-      <div class="field" id="lPass2W" hidden><label for="lPass2">Repita a senha</label><input class="input" id="lPass2" type="password" autocomplete="new-password"></div>
-      <p class="perr" id="lErr"></p>
-      <button class="btn btn-pink" id="lBtn" style="width:100%">Entrar</button>
-    </form>
+      <form class="login" id="loginForm" hidden>
+        <img src="img/logo.png" alt="" class="login-logo">
+        <h2 id="lTitle">Entrar</h2><p class="hint" id="lHint" style="margin-bottom:16px"></p>
+        <div class="field" id="lEmailW"><label for="lEmail">E-mail</label><input class="input" id="lEmail" type="email" autocomplete="username"></div>
+        <div class="field"><label for="lPass">Senha</label><input class="input" id="lPass" type="password" autocomplete="current-password"></div>
+        <div class="field" id="lPass2W" hidden><label for="lPass2">Repita a senha</label><input class="input" id="lPass2" type="password" autocomplete="new-password"></div>
+        <p class="perr" id="lErr"></p>
+        <button class="btn btn-pink" id="lBtn" style="width:100%">Entrar</button>
+      </form>
 
-    <div id="pApp" hidden>
-      <div class="ptabs" role="tablist" id="ptabs">
-        <button class="ptab" role="tab" data-ptab="cardapio" aria-selected="true">Cardápio</button>
-        <button class="ptab" role="tab" data-ptab="loja" aria-selected="false">Loja e textos</button>
-        <button class="ptab" role="tab" data-ptab="regras" aria-selected="false">Preços e regras</button>
+      <div id="pApp" hidden>
+        <div class="p-stats" id="pStats"></div>
+        <div id="pBody"></div>
       </div>
-      <div id="pBody"></div>
-    </div>
+    </section>
   </div>
 
   <dialog class="modal" id="catDlg"><form class="md" id="catForm" novalidate>
