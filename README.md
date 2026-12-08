@@ -14,9 +14,9 @@
 
 ## O que é
 
-> **Projeto freelance** desenvolvido sob encomenda para a confeiteira **Alexia Vitória**, de confeitaria artesanal. Identidade visual (logo e cardápio impresso), site e painel foram feitos para o negócio dela.
+> **Projeto freelance** desenvolvido sob encomenda para a confeiteira **Alexia Vitória**, de confeitaria artesanal. O cardápio impresso, o site e o painel foram feitos para o negócio dela, usando a logo da marca.
 
-Site feito para uma confeiteira artesanal. Os clientes veem o cardápio, montam o pedido com o valor calculado na hora e enviam tudo pronto pelo WhatsApp. A confeiteira tem uma área só dela, protegida por login, para mudar o cardápio, os preços e as regras sem mexer em código.
+Os clientes veem o cardápio, montam o pedido com o valor calculado na hora e enviam tudo pronto pelo WhatsApp. A confeiteira tem uma área só dela, protegida por login, para mudar o cardápio, os preços e as regras sem mexer em código.
 
 ## Para os clientes
 
