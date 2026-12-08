@@ -469,7 +469,7 @@ body.in-panel .nav{display:none}
   .cbtn b{max-width:140px}
   .cadd{flex:none;margin:0;padding:8px 14px}
 }
-@media(min-width:901px){.p-side .p-nav{justify-content:center}.p-side .p-nav .p-site{margin-top:18px}}
+@media(min-width:901px){.p-side .p-nav{justify-content:flex-start;margin-top:10px}.p-side .p-nav .p-site{margin-top:18px}}
 .summary{border-top-left-radius:0;border-top-right-radius:0}
 /* ======== CARDÁPIO · VITRINE (opção 1) ======== */
 .vit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;max-width:1080px;margin:0 auto}
@@ -484,6 +484,21 @@ body.in-panel .nav{display:none}
 @media(max-width:820px){.vit{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.vcard{grid-template-columns:minmax(0,1fr)}.vcard .ph{min-height:180px}.vcard .tx{padding:20px}}
 .summary{position:static!important}
+/* ---- cardápio sem fotos: painel decorado ---- */
+.vcard .pn{position:relative;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;color:var(--pc,#F7E1D3);background:var(--pb,#4A2A1C)}
+.vcard .pn:before{content:"";position:absolute;width:180%;aspect-ratio:1;border-radius:50%;border:1px dashed currentColor;opacity:.22;left:-40%;top:55%}
+.vcard .pn:after{content:"";position:absolute;inset:14px;border:1px solid currentColor;border-radius:18px;opacity:.18}
+.vcard .pn .ini{font-family:Allura,cursive;font-size:96px;line-height:.85;position:relative}
+.vcard .pn .num{font-family:Josefin,Jost,sans-serif;font-weight:600;font-size:12px;letter-spacing:.3em;position:relative;opacity:.85}
+.vcard .pn svg{width:22px;height:20px;position:relative;opacity:.8}
+.vcard.c0{--pb:#4A2A1C;--pc:#F7E1D3}.vcard.c1{--pb:#F3D3BF;--pc:#4A2A1C}.vcard.c2{--pb:#8A4B3A;--pc:#FBEDE3}.vcard.c3{--pb:#F8E6DA;--pc:#8A4B3A}
+.vit .vcard:last-child:nth-child(odd){grid-column:1/-1;grid-template-columns:24% minmax(0,1fr)}
+@media(max-width:820px){.vit .vcard:last-child:nth-child(odd){grid-template-columns:40% minmax(0,1fr)}}
+@media(max-width:560px){.vcard .pn{min-height:130px;flex-direction:row;gap:14px}.vcard .pn .ini{font-size:72px}.vit .vcard:last-child:nth-child(odd){grid-template-columns:minmax(0,1fr)}}
+/* ---- janelas e login no centro ---- */
+dialog.modal{margin:auto;position:fixed;inset:0}
+.p-shell.locked .p-main{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px 16px}
+.p-shell.locked .login{margin:0;width:100%}
 </style>
 </head>
 <body>
@@ -651,8 +666,7 @@ body.in-panel .nav{display:none}
     <div class="field"><label for="cTipo">Tipo de pedido</label><select class="input" id="cTipo"></select></div>
     <div class="field"><label for="cKind">Como os itens são vendidos</label><select class="input" id="cKind"></select></div>
     <div class="field"><label for="cDesc">Descrição curta <span class="hint">(opcional)</span></label><input class="input" id="cDesc" maxlength="100"></div>
-    <div class="field"><label>Foto do cartão em “Nossos produtos”</label><div class="imgpick"><img id="cImgPrev" alt=""><div><input type="file" id="cImg" accept="image/*" hidden><button type="button" class="btn btn-ghost btn-sm" id="cImgBtn">Escolher foto</button></div></div></div>
-    <div class="field"><label>Foto no cardápio</label><div class="imgpick"><img id="cMenuPrev" alt=""><div><input type="file" id="cMenu" accept="image/*" hidden><button type="button" class="btn btn-ghost btn-sm" id="cMenuBtn">Escolher foto</button></div></div></div>
+    <div class="field"><label>Foto (aparece em “Nossos produtos”)</label><div class="imgpick"><img id="cImgPrev" alt=""><div><input type="file" id="cImg" accept="image/*" hidden><button type="button" class="btn btn-ghost btn-sm" id="cImgBtn">Escolher foto</button></div></div></div>
     <label class="check"><input type="checkbox" id="cActive" checked> Mostrar no site</label>
     <p class="perr" id="cErr"></p>
     <div class="acts"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button type="submit" class="btn btn-pink" id="cSave">Salvar</button></div>
