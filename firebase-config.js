@@ -1,15 +1,11 @@
-// ============================================================
-//  CONFIGURAÇÃO DO FIREBASE
-//  Cole aqui os dados do seu projeto Firebase (veja o LEIA-ME.md).
-//  Enquanto ficar vazio, o site funciona em "modo de teste":
-//  as alterações feitas no painel ficam salvas só no aparelho
-//  em que foram feitas.
-// ============================================================
+// Configuração do projeto Firebase "cardapio-alexia".
+// Estes dados não são senha: só indicam qual banco o site usa.
+// Quem protege o cardápio são as regras do Firestore (firestore.rules) e o login da confeiteira.
 export const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyAtgSEcVPIYGNMneR2V8YfxT0-M-_4AX-c",
+  authDomain: "cardapio-alexia.firebaseapp.com",
+  projectId: "cardapio-alexia",
+  storageBucket: "cardapio-alexia.firebasestorage.app",
+  messagingSenderId: "710915058969",
+  appId: "1:710915058969:web:6a0baa4ecbbc618c75a988"
 };
