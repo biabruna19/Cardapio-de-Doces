@@ -1,6 +1,9 @@
 [hidden]{display:none!important}
 @font-face{font-family:Allura;src:url(fonts/allura-latin-400-normal.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Corm;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Josefin;font-weight:300;src:url(fonts/josefin-sans-latin-300-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Josefin;font-weight:400;src:url(fonts/josefin-sans-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Josefin;font-weight:600;src:url(fonts/josefin-sans-latin-600-normal.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Corm;font-weight:600;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Jost;font-weight:300;src:url(fonts/jost-latin-300-normal.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Jost;font-weight:400;src:url(fonts/jost-latin-400-normal.woff2) format('woff2');font-display:swap}
@@ -14,7 +17,7 @@ img{max-width:100%;display:block}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-.serif{font-family:Corm,Georgia,serif;font-weight:600}
+.serif{font-family:Josefin,Jost,sans-serif;font-weight:600}
 
 /* Logo */
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}

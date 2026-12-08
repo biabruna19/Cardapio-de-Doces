@@ -12,7 +12,7 @@
 VOICE: carinhoso e limpo, confeitaria artesanal
 IDEA: a vitrine da confeitaria — topo com o bolo, produtos, cardápio em abas e o pedido que vai pro WhatsApp
 PICTURE: bolo de chocolate grande no topo, fotos em cartões
-COLOUR and TYPE: creme, pêssego e chocolate; Cormorant nos títulos, Jost no texto, Allura só no "bolo!"
+COLOUR and TYPE: creme, pêssego e chocolate; Josefin Sans nos títulos (Cormorant só no título do topo), Jost no texto, Allura nos destaques
 LAYOUT: segue a referência da cliente; painel da dona em #painel, na mesma página
 */
 /* Topo */
@@ -46,7 +46,7 @@ svg.i{width:20px;height:20px;flex:none}
 section.block{padding:64px 0}
 .title{display:flex;align-items:center;justify-content:center;gap:26px;margin-bottom:36px;text-align:center}
 .title:before,.title:after{content:"";flex:0 1 180px;height:1px;background:var(--rose)}
-.title h2{font-family:Corm,serif;font-weight:500;font-size:clamp(32px,4.4vw,46px);line-height:1;white-space:nowrap}
+.title h2{font-family:Josefin,"Jost",sans-serif;font-weight:500;font-size:clamp(32px,4.4vw,46px);line-height:1;white-space:nowrap}
 @media(max-width:560px){.title{gap:14px}.title:before,.title:after{flex-basis:30px}}
 
 /* Produtos */
@@ -55,7 +55,7 @@ section.block{padding:64px 0}
 .prod:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(74,42,28,.12)}
 .prod:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
 .prod img{width:100%;aspect-ratio:6/5;object-fit:cover}
-.prod span{display:block;padding:15px 10px 17px;font-family:Corm,serif;font-weight:500;font-size:21px}
+.prod span{display:block;padding:15px 10px 17px;font-family:Josefin,"Jost",sans-serif;font-weight:500;font-size:21px}
 @media(max-width:600px){.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.prod span{font-size:17px;padding:12px 6px 14px}}
 
 /* Cardápio em abas */
@@ -79,14 +79,14 @@ section.block{padding:64px 0}
 .pnote{text-align:center;font-size:14px;color:var(--soft);margin-top:16px}
 .dprices{display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap}
 .dprices div{background:var(--blush);border-radius:16px;padding:12px 24px;text-align:center;font-size:14px}
-.dprices strong{display:block;font-family:Corm,serif;font-weight:600;font-size:28px;line-height:1.1}
+.dprices strong{display:block;font-family:Josefin,"Jost",sans-serif;font-weight:600;font-size:28px;line-height:1.1}
 .menu-cta{text-align:center;margin-top:26px}
 
 /* Monte seu pedido */
 .builder{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:30px;align-items:start}
 @media(max-width:900px){.builder{grid-template-columns:minmax(0,1fr)}}
 .step{background:var(--card);border-radius:22px;padding:22px;margin-bottom:14px}
-.step h4{font-family:Corm,serif;font-weight:600;font-size:24px;margin-bottom:2px}
+.step h4{font-family:Josefin,"Jost",sans-serif;font-weight:600;font-size:24px;margin-bottom:2px}
 .step .hint{margin-bottom:14px}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 @media(max-width:560px){.opts{grid-template-columns:1fr 1fr}.step{padding:18px 14px}}
@@ -108,14 +108,14 @@ section.block{padding:64px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:560px){.two{grid-template-columns:1fr}}
 .summary{position:sticky;top:108px;background:var(--ink);color:var(--bg);border-radius:22px;padding:24px}
-.summary h4{font-family:Corm,serif;font-weight:500;font-size:30px;margin-bottom:10px}
+.summary h4{font-family:Josefin,"Jost",sans-serif;font-weight:500;font-size:30px;margin-bottom:10px}
 .summary ul{list-style:none;font-size:14.5px;border-top:1px solid rgba(255,255,255,.15)}
 .summary li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.15)}
 .summary li.sub{color:rgba(255,255,255,.65);font-size:13px;padding:5px 0}
 .summary li span:last-child{white-space:nowrap}
 .summary .empty{color:rgba(255,255,255,.55);padding:14px 0}
 .total{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px}
-.total strong{font-family:Corm,serif;font-weight:600;font-size:36px}
+.total strong{font-family:Josefin,"Jost",sans-serif;font-weight:600;font-size:36px}
 .summary .note2{font-size:12.5px;color:rgba(255,255,255,.65);margin-bottom:16px}
 .summary .btn{width:100%}
 .summary .err{color:#F5C7B5;font-size:13px;margin-top:10px;min-height:1em}
@@ -124,7 +124,7 @@ section.block{padding:64px 0}
 .about{display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:center}
 .about-img{margin-left:calc((100vw - min(1120px,100vw)) / -2 - 24px)}
 .about img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:0 24px 24px 0}
-.about h2{font-family:Corm,serif;font-weight:500;font-size:clamp(32px,4vw,44px);line-height:1.05;display:flex;align-items:center;gap:20px}
+.about h2{font-family:Josefin,"Jost",sans-serif;font-weight:500;font-size:clamp(32px,4vw,44px);line-height:1.05;display:flex;align-items:center;gap:20px}
 .about h2:after{content:"";flex:1;max-width:130px;height:1px;background:var(--rose)}
 .about .lead{font-size:19px;margin:12px 0 8px}
 .about p.txt{color:var(--soft);max-width:440px;margin-bottom:22px}
@@ -133,7 +133,7 @@ section.block{padding:64px 0}
 /* Faixa de encomenda */
 .cta{display:flex;align-items:center;gap:26px;background:linear-gradient(90deg,#F7E1D3,#F3D6C5);border-radius:28px;padding:28px 38px}
 .cta svg.h{width:52px;height:56px;flex:none}
-.cta h3{font-family:Corm,serif;font-weight:600;font-size:30px;line-height:1.1}
+.cta h3{font-family:Josefin,"Jost",sans-serif;font-weight:600;font-size:30px;line-height:1.1}
 .cta p{font-size:14.5px;opacity:.85;margin-top:4px}
 .cta .txt{flex:1}
 @media(max-width:760px){.cta{flex-direction:column;text-align:center;padding:28px 20px}}
@@ -154,7 +154,7 @@ body.in-panel .wa-float,body.in-panel #noWa{display:none}
 #painel{padding:28px 0 80px}
 #painel .wrap{max-width:920px}
 .p-top{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
-.p-top h1{flex:1;font-family:Corm,serif;font-weight:600;font-size:38px;line-height:1.05}
+.p-top h1{flex:1;font-family:Josefin,"Jost",sans-serif;font-weight:600;font-size:38px;line-height:1.05}
 .p-sub{color:var(--soft);margin-bottom:20px}
 .p-test{background:#FFF4D6;color:#6B5400;border-radius:16px;padding:12px 16px;font-size:13.5px;margin-bottom:18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .ptabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
@@ -166,7 +166,7 @@ body.in-panel .wa-float,body.in-panel #noWa{display:none}
 .chead{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;background:var(--card)}
 .chead img{width:54px;height:54px;border-radius:14px;object-fit:cover;flex:none}
 .chead .tx{flex:1;min-width:0}
-.chead .tx b{font-family:Corm,serif;font-weight:600;font-size:22px;display:block;line-height:1.1}
+.chead .tx b{font-family:Josefin,"Jost",sans-serif;font-weight:600;font-size:22px;display:block;line-height:1.1}
 .chead .tx small{font-size:12.5px;color:var(--soft)}
 .ccard.off .chead .tx,.ccard.off .chead img{opacity:.5}
 .irow{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-top:1px solid #F3E5DB}
@@ -185,16 +185,16 @@ body.in-panel .wa-float,body.in-panel #noWa{display:none}
 .badge{font-size:11px;background:var(--line);color:var(--ink);padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;font-family:Jost;font-weight:400}
 .empty-p{padding:18px;text-align:center;color:var(--soft);font-size:14px;border-top:1px solid #F3E5DB}
 .cfg{background:#FFFBF8;border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:16px}
-.cfg h3{font-family:Corm,serif;font-weight:600;font-size:24px;margin-bottom:12px}
+.cfg h3{font-family:Josefin,"Jost",sans-serif;font-weight:600;font-size:24px;margin-bottom:12px}
 .imgpick{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .imgpick img{width:96px;height:72px;border-radius:12px;object-fit:cover;background:var(--line)}
 .login{max-width:400px;margin:20px auto;background:#FFFBF8;border:1px solid var(--line);border-radius:22px;padding:26px}
-.login h2{font-family:Corm,serif;font-weight:600;font-size:30px;margin-bottom:4px}
+.login h2{font-family:Josefin,"Jost",sans-serif;font-weight:600;font-size:30px;margin-bottom:4px}
 .perr{color:#B4442E;font-size:13.5px;min-height:1.2em;margin:4px 0 8px}
 dialog.modal{border:0;border-radius:22px;padding:0;width:min(480px,calc(100% - 28px));max-height:90vh;background:var(--bg);color:var(--ink)}
 dialog.modal::backdrop{background:rgba(42,24,16,.45)}
 .md{padding:24px}
-.md h3{font-family:Corm,serif;font-weight:600;font-size:28px;margin-bottom:14px}
+.md h3{font-family:Josefin,"Jost",sans-serif;font-weight:600;font-size:28px;margin-bottom:14px}
 .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .check{display:flex;gap:10px;align-items:center;font-size:14.5px;margin-bottom:14px;cursor:pointer}
 .check input{width:20px;height:20px;accent-color:var(--ink)}
@@ -229,8 +229,8 @@ body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg 
 .d1{width:14px;height:14px;right:2%;top:8%}.d2{width:8px;height:8px;right:10%;top:3%;background:#4A2A1C}.d3{width:10px;height:10px;left:6%;top:18%;background:#E7B7A3}
 .hearts{left:44%;top:12%}
 @media(max-width:860px){.hero .wrap{min-height:0}.hero-art{height:340px;margin:28px 0 10px}}
-.ribbon{background:#4A2A1C;color:#F7E1D3;overflow:hidden;white-space:nowrap;transform:rotate(-1.2deg);margin:-14px -10px 10px;padding:12px 0;position:relative;z-index:2;box-shadow:0 10px 24px rgba(74,42,28,.18)}
-.ribbon .track{display:inline-flex;align-items:center;will-change:transform;font-family:Corm,serif;font-size:22px;font-style:italic}
+.ribbon{background:#4A2A1C;color:#F7E1D3;overflow:hidden;white-space:nowrap;margin:0 0 10px;padding:14px 0;position:relative;z-index:2;box-shadow:0 10px 24px rgba(74,42,28,.14)}
+.ribbon .track{display:inline-flex;align-items:center;will-change:transform;font-family:Josefin,"Jost",sans-serif;font-size:22px;font-style:italic}
 .ribbon .track>*{margin-right:26px;flex:none}
 .ribbon i{font-style:normal;color:#E7A994;font-size:14px}
 @keyframes marq{from{transform:translateX(0)}to{transform:translateX(var(--dist,-50%))}}
@@ -243,7 +243,7 @@ body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg 
 .prod img{border-radius:999px 999px 18px 18px;aspect-ratio:4/5;box-shadow:0 14px 30px rgba(74,42,28,.14);transition:transform .35s}
 .prod:hover{transform:none;box-shadow:none}
 .prod:hover img{transform:translateY(-6px) rotate(-1.5deg)}
-.prod span{font-family:Corm,serif;font-size:24px;padding:14px 6px 2px}
+.prod span{font-family:Josefin,"Jost",sans-serif;font-size:24px;padding:14px 6px 2px}
 .prod span:after{content:"ver opções →";display:block;font-family:Jost;font-size:12.5px;letter-spacing:.08em;color:var(--rose);margin-top:2px}
 .prod:nth-child(even) img{border-radius:18px 18px 999px 999px}
 
@@ -251,7 +251,7 @@ body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg 
 .tab{background:#fff}
 .row .n{flex:0 1 auto}
 .row .dots{flex:1;border-bottom:2px dotted #DDBBAA;transform:translateY(-5px);min-width:20px}
-.row b{font-family:Corm,serif;font-weight:600;font-size:20px}
+.row b{font-family:Josefin,"Jost",sans-serif;font-weight:600;font-size:20px}
 .flavors span{background:#F8E6DA;border:1px dashed #E4C2B0}
 .dprices div{background:#4A2A1C;color:#F7E1D3}
 
@@ -281,6 +281,24 @@ html,body{overflow-x:clip}
 .owner-pill svg{width:16px;height:16px}
 .owner-pill:hover{background:var(--ink);color:var(--bg)}
 body.in-panel .owner-pill{display:none}
+/* ======== TIPOGRAFIA SEM SERIFA ======== */
+.prod{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.title h2{font-weight:300;letter-spacing:.01em;font-size:clamp(30px,4.2vw,44px)}
+.title h2 i,.about h2 i{font-size:1.45em;line-height:.5;vertical-align:-.08em}
+.about h2{font-weight:300;letter-spacing:.01em}
+.prod span{font-weight:400;font-size:15px;letter-spacing:.16em;text-transform:uppercase;padding:16px 6px 2px}
+.prod span:after{letter-spacing:.06em;text-transform:none;margin-top:6px}
+.step h4{font-weight:600;font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.row b{font-weight:600;font-size:17px;letter-spacing:.02em}
+.dprices strong{font-weight:600;font-size:24px;margin:2px 0}
+.total strong{font-weight:600;font-size:32px}
+.cta h3{font-weight:400;font-size:28px;letter-spacing:.01em}
+.ribbon .track{font-style:normal;font-size:14px;letter-spacing:.22em;text-transform:uppercase;font-weight:400}
+.ribbon i{font-size:12px}
+.p-top h1,.login h2,.md h3{font-weight:400}
+.chead .tx b{font-weight:600;font-size:19px}
+.cfg h3{font-weight:400;font-size:22px}
+@media(max-width:560px){.ribbon .track{font-size:12.5px;letter-spacing:.18em}.prod span{font-size:13px;letter-spacing:.12em}}
 </style>
 </head>
 <body>
