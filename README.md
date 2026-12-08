@@ -2,7 +2,7 @@
 
 # Alexia Vitória · Confeitaria artesanal
 
-**Site de cardápio e encomendas com área administrativa para a confeiteira**
+**Site de cardápio e encomendas feito sob encomenda para a confeiteira Alexia Vitória**
 
 [Ver o site](https://alexia-confeitaria.vercel.app) · [Cardápio impresso (PDF)](materiais/cardapio.pdf)
 
@@ -13,6 +13,8 @@
 ---
 
 ## O que é
+
+> **Projeto freelance** desenvolvido sob encomenda para a confeiteira **Alexia Vitória**, de confeitaria artesanal. Identidade visual (logo e cardápio impresso), site e painel foram feitos para o negócio dela.
 
 Site feito para uma confeiteira artesanal. Os clientes veem o cardápio, montam o pedido com o valor calculado na hora e enviam tudo pronto pelo WhatsApp. A confeiteira tem uma área só dela, protegida por login, para mudar o cardápio, os preços e as regras sem mexer em código.
 
