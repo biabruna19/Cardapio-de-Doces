@@ -3,7 +3,7 @@
 ## O que tem no site
 
 - **O site** (para os clientes): topo com o bolo, *Nossos produtos*, o cardápio completo em formato de menu, *Monte seu pedido* (passo a passo que calcula o valor e envia o pedido pronto para o WhatsApp) e o botão do WhatsApp.
-- **A Área da confeiteira**, que não aparece para os clientes. A dona acessa pelo endereço **`seu-site/admin`** (salve nos favoritos). Depois do primeiro login, aparece só no aparelho dela um botão **“Editar site”**. Tem cadastro completo:
+- **A Área da confeiteira**, que não aparece para os clientes. A dona acessa pelo endereço **`alexia-confeitaria.vercel.app/admin`** (salve nos favoritos). Depois do primeiro login, aparece só no aparelho dela um botão **“Editar site”**. Tem cadastro completo:
   - **Categorias:** criar (ex.: “Bolos de pote”), editar nome, foto e tipo, ocultar, mudar a ordem e excluir.
   - **Itens:** adicionar, editar (nome, descrição, preço, foto), ocultar, mudar a ordem, excluir e buscar.
   - **Loja e textos:** nome, WhatsApp, frase e foto do topo e avisos.
@@ -28,19 +28,19 @@ O Firebase é o "banco de dados" do Google que guarda o seu cardápio. Sem ele, 
 6. Clique na engrenagem ⚙️ → **Configurações do projeto**. Desça até **Seus apps** e clique no ícone **`</>`** (Web). Dê um nome e clique em **Registrar app**.
 7. Vai aparecer um bloco `const firebaseConfig = { ... }`. Copie os valores para o arquivo **`firebase-config.js`**, cada um no seu lugar (`apiKey`, `authDomain` e os outros).
 
-## 2. Colocar o site no ar (grátis)
+## 2. Colocar o site no ar (Vercel, grátis)
 
-1. Abra **https://app.netlify.com/drop**. Pode criar a conta grátis com o Google.
-2. **Arraste a pasta `site-alexia` inteira** para a página.
-3. Em segundos ele te dá um endereço, tipo `alexia-vitoria.netlify.app`. Dá para trocar o nome em *Site configuration → Change site name*.
-4. Volte no Firebase em **Authentication → Configurações → Domínios autorizados → Adicionar domínio** e cole esse endereço (sem `https://`).
+1. Entre em **https://vercel.com** com a conta do GitHub → **Add New… → Project** → importe o repositório **Cardapio-de-Doces**.
+2. Framework Preset: **Other**. Não precisa de comando de build nem de variáveis. Clique em **Deploy**.
+3. O endereço sai no formato `seu-projeto.vercel.app` (o atual é **https://alexia-confeitaria.vercel.app**).
+4. No Firebase, em **Authentication → Configurações → Domínios autorizados**, adicione esse endereço (sem `https://`).
 
-Para atualizar o site depois, se mudar algum arquivo: no Netlify, abra **Deploys** e arraste a pasta de novo.
-**Para mudar o cardápio, não precisa mexer em arquivo nenhum:** é tudo pelo painel.
+A cada alteração enviada para a branch `main` do GitHub, a Vercel publica a nova versão sozinha.
+**Para mudar o cardápio, não precisa mexer em arquivo nenhum:** é tudo pela Área da confeiteira.
 
 ## 3. Primeiro acesso
 
-1. Abra `seu-site/admin` e entre com o e-mail e a senha do passo 1.5.
+1. Abra `alexia-confeitaria.vercel.app/admin` e entre com o e-mail e a senha do passo 1.5.
 2. O cardápio atual é carregado automaticamente.
 3. Vá em **Configurações** e coloque o seu **WhatsApp com DDD**.
 4. Pronto! Agora é só divulgar o link.
