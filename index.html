@@ -510,6 +510,24 @@ dialog.modal{margin:auto;position:fixed;inset:0}
   .hero .blob-bg{background:#F6E1D4}
   .hero p{margin-bottom:6px}
 }
+/* ======== menu sanduíche (celular) ======== */
+.burger,.mmenu{display:none}
+@media(max-width:960px){
+  .burger{display:inline-flex;flex-direction:column;justify-content:center;gap:5px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#FFFBF7;cursor:pointer;padding:0 13px;margin-left:auto}
+  .burger span{display:block;height:2px;border-radius:2px;background:var(--ink);transition:transform .25s,opacity .2s}
+  .burger[aria-expanded=true] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .burger[aria-expanded=true] span:nth-child(2){opacity:0}
+  .burger[aria-expanded=true] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .nav .btn-order{margin-left:auto}
+  .nav .btn-order + .burger{margin-left:10px}
+  .mmenu:not([hidden]){display:flex;flex-direction:column;gap:2px;position:absolute;left:0;right:0;top:100%;background:#FDF6F1;border-top:1px solid var(--line);box-shadow:0 18px 30px rgba(74,42,28,.12);padding:10px 24px 22px;animation:mm .25s ease-out}
+  .mmenu a[data-sec]{padding:14px 4px;font-family:Josefin,Jost,sans-serif;font-size:15px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;border-bottom:1px dashed var(--line)}
+  .mmenu a[data-sec].on{color:#8A4B3A}
+  .mmenu .btn-wa{margin-top:16px;padding:14px}
+  body.in-panel .burger,body.in-panel .mmenu{display:none!important}
+}
+@keyframes mm{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+section.block,#inicio{scroll-margin-top:84px}
 </style>
 </head>
 <body>
@@ -544,6 +562,14 @@ dialog.modal{margin:auto;position:fixed;inset:0}
       <a href="#" data-sec="monte">Monte seu bolo</a>
     </div>
     <a href="#" class="btn btn-pink btn-order" data-wa><svg class="i"><use href="#wa"/></svg><span>Fazer encomenda</span></a>
+    <button class="burger" id="burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mmenu" id="mmenu" hidden>
+    <a href="#" data-sec="inicio" data-mm>Início</a>
+    <a href="#" data-sec="produtos" data-mm>Nossos produtos</a>
+    <a href="#" data-sec="cardapio" data-mm>Cardápio</a>
+    <a href="#" data-sec="monte" data-mm>Monte seu pedido</a>
+    <a href="#" class="btn btn-wa" data-wa data-mm><svg class="i"><use href="#wa"/></svg>Falar no WhatsApp</a>
   </div>
 </nav>
 

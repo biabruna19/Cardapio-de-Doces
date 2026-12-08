@@ -283,11 +283,17 @@ function bindSite() {
   });
   $$('[data-wa]').forEach(x => x.addEventListener('click', e => { if (!S.whatsapp) { e.preventDefault(); toast('WhatsApp ainda não cadastrado.'); } }));
   new IntersectionObserver(es => es.forEach(en => document.body.classList.toggle('in-wiz', en.isIntersecting)), { threshold: 0.05 }).observe($('#monte'));
+  const mm = $('#mmenu'), bg = $('#burger');
+  const setMenu = open => { mm.hidden = !open; bg.setAttribute('aria-expanded', open); bg.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu'); };
+  bg.onclick = e => { e.stopPropagation(); setMenu(mm.hidden); };
+  mm.addEventListener('click', e => { if (e.target.closest('[data-mm]')) setMenu(false); });
+  document.addEventListener('click', e => { if (!mm.hidden && !e.target.closest('#mmenu')) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !mm.hidden) { setMenu(false); bg.focus(); } });
   window.addEventListener('scroll', () => {
     $('#nav').classList.toggle('scrolled', scrollY > 8);
     let cur = 'inicio';
     for (const id of ['cardapio', 'monte']) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < 160) cur = id; }
-    $$('#links a').forEach(x => x.classList.toggle('on', x.dataset.sec === cur));
+    $$('#links a, #mmenu a[data-sec]').forEach(x => x.classList.toggle('on', x.dataset.sec === cur));
   }, { passive: true });
 }
 
