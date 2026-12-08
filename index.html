@@ -210,7 +210,7 @@ select.input{appearance:auto}
   .irow .pr:empty + .mini{margin-left:auto}
   .p-top h1{font-size:32px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){*:not(#track){animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 /* ======== PERSONALIDADE ======== */
 body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .16 0 0 0 0 .11 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -228,11 +228,13 @@ body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg 
 .dot{position:absolute;border-radius:50%;background:var(--rose)}
 .d1{width:14px;height:14px;right:2%;top:8%}.d2{width:8px;height:8px;right:10%;top:3%;background:#4A2A1C}.d3{width:10px;height:10px;left:6%;top:18%;background:#E7B7A3}
 .hearts{left:44%;top:12%}
-@media(max-width:860px){.hero .wrap{min-height:0}.hero-art{height:340px;margin:28px 0 10px}
+@media(max-width:860px){.hero .wrap{min-height:0}.hero-art{height:340px;margin:28px 0 10px}}
 .ribbon{background:#4A2A1C;color:#F7E1D3;overflow:hidden;white-space:nowrap;transform:rotate(-1.2deg);margin:-14px -10px 10px;padding:12px 0;position:relative;z-index:2;box-shadow:0 10px 24px rgba(74,42,28,.18)}
-.ribbon .track{display:inline-flex;gap:26px;align-items:center;animation:marq 32s linear infinite;font-family:Corm,serif;font-size:22px;font-style:italic}
+.ribbon .track{display:inline-flex;align-items:center;will-change:transform;font-family:Corm,serif;font-size:22px;font-style:italic}
+.ribbon .track>*{margin-right:26px;flex:none}
 .ribbon i{font-style:normal;color:#E7A994;font-size:14px}
-@keyframes marq{to{transform:translateX(-50%)}}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(var(--dist,-50%))}}
+@media(max-width:560px){.ribbon .track{font-size:19px}.ribbon .track>*{margin-right:20px}}
 
 .title h2 i,.about h2 i{font-family:Allura,cursive;font-style:normal;font-weight:400;font-size:1.35em;line-height:.6;color:#8A4B3A;padding:0 .05em}
 .title:before,.title:after{background:none;border-top:1.5px dashed var(--rose);height:0}
@@ -272,7 +274,7 @@ footer .fsinal{font-size:13.5px;color:#E9CDBD;margin-top:14px}
 footer .adm-link{color:#E9CDBD;border-color:rgba(247,225,211,.35)}
 footer .adm-link:hover{color:#fff;border-color:#fff}
 footer .line{display:none}
-@media(prefers-reduced-motion:reduce){.ribbon .track{animation:none}}
+
 html,body{overflow-x:clip}
 @media(max-width:560px){.eyebrow{letter-spacing:.2em;font-size:12px}}
 </style>
@@ -314,7 +316,7 @@ html,body{overflow-x:clip}
       <p class="eyebrow">Confeitaria artesanal <svg class="i" style="width:15px;vertical-align:-2px"><use href="#heart"/></svg></p>
       <h1>Monte seu <span class="script">bolo!<svg class="swash" viewBox="0 0 220 26" aria-hidden="true"><path d="M4 18C50 6 120 4 216 14" fill="none" stroke="#C98E7E" stroke-width="2.2" stroke-linecap="round"/><path d="M60 22c40-6 90-8 140-4" fill="none" stroke="#C98E7E" stroke-width="1.2" stroke-linecap="round" opacity=".6"/></svg></span></h1>
       <p id="tagline"></p>
-      <a href="#" class="btn btn-pink" data-wa style="padding:15px 26px;font-size:16px"><svg class="i"><use href="#wa"/></svg>Falar no WhatsApp <span aria-hidden="true">→</span></a>
+      <a href="#" data-go-sec="cardapio" class="btn btn-ghost" style="padding:14px 26px;font-size:16px">Ver o cardápio <span aria-hidden="true">↓</span></a>
     </div>
     <div class="hero-art">
       <div class="blob-bg" aria-hidden="true"></div>
@@ -324,7 +326,7 @@ html,body{overflow-x:clip}
     <svg class="hearts" viewBox="0 0 46 60" fill="none" stroke="#9A6B58" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M18 26C9 19 3 14 3 8a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 6-4 11-9 18z" transform="rotate(-12 18 16)"/><path d="M33 56c-5-4-8-7-8-10a3.6 3.6 0 0 1 7.2-1.2 3.6 3.6 0 0 1 7.2 1.2c0 3-3 6-6.4 10z"/></svg>
   </div>
 </header>
-<div class="ribbon" aria-hidden="true"><div class="track"><span>Bolos no capricho</span><i>♥</i><span>Docinhos de festa</span><i>♥</i><span>Encomendas pelo WhatsApp</span><i>♥</i><span>Feito à mão</span><i>♥</i><span>Bolos no capricho</span><i>♥</i><span>Docinhos de festa</span><i>♥</i><span>Encomendas pelo WhatsApp</span><i>♥</i><span>Feito à mão</span><i>♥</i></div></div>
+<div class="ribbon" aria-hidden="true"><div class="track" id="track"></div></div>
 
 <section class="block" id="produtos" style="padding-top:36px">
   <div class="wrap">
@@ -401,11 +403,12 @@ html,body{overflow-x:clip}
     <div class="p-test" id="pTest" hidden><span><b>Modo de teste:</b> as alterações ficam salvas só neste aparelho. Para valerem para todos os clientes, configure o Firebase (veja o LEIA-ME).</span><button class="btn btn-ghost btn-sm" id="resetLocal">Restaurar cardápio original</button></div>
 
     <form class="login" id="loginForm" hidden>
-      <h2>Entrar</h2><p class="hint" style="margin-bottom:16px">Use o e-mail e a senha cadastrados no Firebase.</p>
-      <div class="field"><label for="lEmail">E-mail</label><input class="input" id="lEmail" type="email" autocomplete="username" required></div>
-      <div class="field"><label for="lPass">Senha</label><input class="input" id="lPass" type="password" autocomplete="current-password" required></div>
+      <h2 id="lTitle">Entrar</h2><p class="hint" id="lHint" style="margin-bottom:16px"></p>
+      <div class="field" id="lEmailW"><label for="lEmail">E-mail</label><input class="input" id="lEmail" type="email" autocomplete="username"></div>
+      <div class="field"><label for="lPass">Senha</label><input class="input" id="lPass" type="password" autocomplete="current-password"></div>
+      <div class="field" id="lPass2W" hidden><label for="lPass2">Repita a senha</label><input class="input" id="lPass2" type="password" autocomplete="new-password"></div>
       <p class="perr" id="lErr"></p>
-      <button class="btn btn-pink" style="width:100%">Entrar</button>
+      <button class="btn btn-pink" id="lBtn" style="width:100%">Entrar</button>
     </form>
 
     <div id="pApp" hidden>

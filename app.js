@@ -339,6 +339,10 @@ function renderLoja() {
       <div class="field"><label for="sSobre">Texto</label><textarea class="input" id="sSobre" rows="3">${esc(S.sobre)}</textarea></div>
       <div class="field"><label>Foto</label><div class="imgpick"><img id="sSobreImgPrev" src="${esc(S.sobreImg)}" alt=""><input type="file" id="sSobreImg" accept="image/*" hidden><button type="button" class="btn btn-ghost btn-sm" data-pick="sSobreImg">Trocar foto</button></div></div>
     </div>
+    ${MODE === 'local' ? `<div class="cfg"><h3>Senha da Área da confeiteira</h3>
+      <div class="two"><div class="field"><label for="sNewPass">Nova senha</label><input class="input" id="sNewPass" type="password" autocomplete="new-password" placeholder="deixe em branco para manter"></div>
+      <div class="field"><label for="sNewPass2">Repita a nova senha</label><input class="input" id="sNewPass2" type="password" autocomplete="new-password"></div></div>
+      <p class="perr" id="sPassErr"></p></div>` : ''}
     <div class="cfg"><h3>Avisos</h3>
       ${fld('sSinal', 'Sinal', S.avisoSinal)}
       ${fld('sAd', 'Adereços', S.avisoAdereços)}
@@ -351,7 +355,14 @@ function renderLoja() {
   $('#lojaForm').onsubmit = async e => {
     e.preventDefault();
     let wa = $('#sWa').value.replace(/\D/g, ''); if (wa && !wa.startsWith('55') && wa.length <= 11) wa = '55' + wa;
-    await persist({ storeName: $('#sName').value.trim() || 'Alexia Vitória', whatsapp: wa, tagline: $('#sTag').value.trim(), sobreTitulo: $('#sSobreT').value.trim(), sobre: $('#sSobre').value.trim(), avisoSinal: $('#sSinal').value.trim(), avisoAdereços: $('#sAd').value.trim(), ...(imgs.sHero ? { heroImg: imgs.sHero } : {}), ...(imgs.sSobreImg ? { sobreImg: imgs.sSobreImg } : {}) });
+    const extra = {};
+    const np = $('#sNewPass')?.value || '';
+    if (np) {
+      if (np.length < 6) return ($('#sPassErr').textContent = 'A senha precisa ter pelo menos 6 caracteres.');
+      if (np !== $('#sNewPass2').value) return ($('#sPassErr').textContent = 'As senhas não são iguais.');
+      extra.senhaHash = await hashPass(np); try { sessionStorage.setItem(SKEY, extra.senhaHash); } catch {}
+    }
+    await persist({ ...extra, storeName: $('#sName').value.trim() || 'Alexia Vitória', whatsapp: wa, tagline: $('#sTag').value.trim(), sobreTitulo: $('#sSobreT').value.trim(), sobre: $('#sSobre').value.trim(), avisoSinal: $('#sSinal').value.trim(), avisoAdereços: $('#sAd').value.trim(), ...(imgs.sHero ? { heroImg: imgs.sHero } : {}), ...(imgs.sSobreImg ? { sobreImg: imgs.sSobreImg } : {}) });
     renderLoja();
   };
 }
@@ -420,28 +431,92 @@ function bindPanel() {
   $('#iImgDel').onclick = () => { pendingImg = ''; $('#iImgPrev').src = itemCat.img; };
   $('#iImg').onchange = async e => { const f = e.target.files[0]; if (!f) return; pendingImg = await resizeImage(f, 600); $('#iImgPrev').src = pendingImg; e.target.value = ''; };
   $('#resetLocal').onclick = async () => { if (await ask('Restaurar o cardápio original?', 'As alterações feitas no modo de teste serão apagadas.')) { await resetLocal(); location.reload(); } };
-  $('#logout').onclick = () => logout();
+  $('#logout').onclick = async () => {
+    if (MODE === 'local') { try { sessionStorage.removeItem(SKEY); } catch {} setAuthed(false); toast('Você saiu da Área da confeiteira'); }
+    else await logout();
+  };
   $('#loginForm').addEventListener('submit', async e => {
     e.preventDefault(); $('#lErr').textContent = '';
-    try { await login($('#lEmail').value.trim(), $('#lPass').value); } catch { $('#lErr').textContent = 'E-mail ou senha incorretos.'; }
-  });
-  onAuth(async user => {
-    authed = !!user;
-    $('#loginForm').hidden = authed; $('#pApp').hidden = !authed; $('#logout').hidden = !authed || MODE === 'local';
-    if (authed && MODE === 'firebase') {
-      const d = await loadData(); ({ settings: S, categories: cats, items } = d);
-      if (d.empty) { await seedFirebase(d); toast('Cardápio inicial carregado'); }
+    if (MODE === 'firebase') {
+      try { await login($('#lEmail').value.trim(), $('#lPass').value); } catch { $('#lErr').textContent = 'E-mail ou senha incorretos.'; }
+      return;
     }
-    if (authed && location.hash === '#painel') renderPanel();
+    const pass = $('#lPass').value;
+    if (!S.senhaHash) { // primeiro acesso: criar senha
+      if (pass.length < 6) return ($('#lErr').textContent = 'A senha precisa ter pelo menos 6 caracteres.');
+      if (pass !== $('#lPass2').value) return ($('#lErr').textContent = 'As senhas não são iguais.');
+      const h = await hashPass(pass);
+      await persist({ senhaHash: h });
+      try { sessionStorage.setItem(SKEY, h); } catch {}
+      setAuthed(true); toast('Senha criada. Bem-vinda!');
+      return;
+    }
+    const h = await hashPass(pass);
+    if (h !== S.senhaHash) { $('#lPass').select(); return ($('#lErr').textContent = 'Senha incorreta.'); }
+    try { sessionStorage.setItem(SKEY, h); } catch {}
+    setAuthed(true);
   });
+  if (MODE === 'local') {
+    let ok = false; try { ok = !!S.senhaHash && sessionStorage.getItem(SKEY) === S.senhaHash; } catch {}
+    setAuthed(ok);
+  } else {
+    onAuth(async user => {
+      setAuthed(!!user, false);
+      if (user) {
+        const d = await loadData(); ({ settings: S, categories: cats, items } = d);
+        if (d.empty) { await seedFirebase(d); toast('Cardápio inicial carregado'); }
+        if (location.hash === '#painel') renderPanel();
+      }
+    });
+  }
 }
+
+const SKEY = 'av-confeiteira';
+async function hashPass(p) {
+  const data = new TextEncoder().encode('alexia-vitoria:' + p);
+  try { const b = await crypto.subtle.digest('SHA-256', data); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  catch { let h = 5381; for (const c of data) h = ((h << 5) + h + c) >>> 0; return 'h' + h.toString(16); }
+}
+function setAuthed(v, render = true) {
+  authed = v;
+  const first = MODE === 'local' && !S.senhaHash;
+  $('#loginForm').hidden = v; $('#pApp').hidden = !v; $('#logout').hidden = !v;
+  $('#pTest').hidden = MODE !== 'local' || !v;
+  $('#lTitle').textContent = first ? 'Criar sua senha' : 'Entrar';
+  $('#lHint').textContent = MODE === 'firebase' ? 'Use o e-mail e a senha cadastrados no Firebase.' : first ? 'Primeiro acesso: crie a senha que vai proteger a Área da confeiteira.' : 'Digite a senha da confeiteira para editar o site.';
+  $('#lEmailW').hidden = MODE !== 'firebase';
+  $('#lPass2W').hidden = !first;
+  $('#lBtn').textContent = first ? 'Criar senha e entrar' : 'Entrar';
+  $('#lPass').value = ''; $('#lPass2').value = ''; $('#lErr').textContent = '';
+  $('#lPass').autocomplete = first ? 'new-password' : 'current-password';
+  if (v && render && location.hash === '#painel') renderPanel();
+  if (!v && location.hash === '#painel') setTimeout(() => $('#lPass').focus(), 50);
+}
+
+// ================= FAIXA QUE PASSA =================
+const RIBBON = ['Bolos no capricho', 'Docinhos de festa', 'Encomendas pelo WhatsApp', 'Feito à mão'];
+function buildRibbon() {
+  const tr = $('#track'); if (!tr) return;
+  const group = RIBBON.map(t => `<span>${t}</span><i>♥</i>`).join('');
+  tr.style.animation = 'none';
+  tr.innerHTML = group;
+  let half = group;
+  while (tr.scrollWidth < window.innerWidth + 200 && half.length < 20000) { half += group; tr.innerHTML = half; }
+  const w = tr.scrollWidth;
+  tr.innerHTML = half + half;
+  tr.style.setProperty('--dist', `-${w}px`);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  tr.style.animation = `marq ${(w / (reduce ? 25 : 55)).toFixed(1)}s linear infinite`;
+}
+let rbT; window.addEventListener('resize', () => { clearTimeout(rbT); rbT = setTimeout(buildRibbon, 200); });
+document.fonts?.ready.then(buildRibbon);
 
 // ================= INÍCIO =================
 (async () => {
   try { ({ settings: S, categories: cats, items } = await loadData()); }
   catch (e) { console.error(e); document.body.insertAdjacentHTML('afterbegin', '<div class="no-wa">Não foi possível carregar o cardápio agora. Tente novamente em instantes.</div>'); return; }
   state.kg = Math.min(kgMax(), Math.max(1, kgMin()));
-  bindSite(); bindPanel();
+  bindSite(); bindPanel(); buildRibbon();
   window.addEventListener('hashchange', route);
   route();
 })();
