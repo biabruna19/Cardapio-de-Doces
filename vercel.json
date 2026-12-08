@@ -1,0 +1,7 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/admin", "destination": "/#painel", "permanent": false },
+    { "source": "/painel", "destination": "/#painel", "permanent": false }
+  ]
+}

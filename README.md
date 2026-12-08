@@ -3,7 +3,7 @@
 Site de cardápio e encomendas da confeitaria Alexia Vitória.
 
 - **Clientes:** veem o cardápio, montam o pedido (massa, tamanho, recheios, adicionais, docinhos e outros produtos) e enviam pronto para o WhatsApp.
-- **Confeiteira:** a **Área da confeiteira** (`/#painel`) permite criar, editar, ocultar, reordenar e excluir categorias e itens, trocar fotos e textos e ajustar preços e regras (ex.: peso mínimo e máximo do bolo).
+- **Confeiteira:** a **Área da confeiteira** (`/admin`, não aparece para os clientes) permite criar, editar, ocultar, reordenar e excluir categorias e itens, trocar fotos e textos e ajustar preços e regras (ex.: peso mínimo e máximo do bolo).
 
 Não tem etapa de build: é HTML, CSS e JavaScript puros. Os dados ficam no Firebase (Firestore + Authentication). Sem Firebase configurado, o site roda em **modo de teste** e salva as mudanças só no navegador.
 

@@ -277,6 +277,10 @@ footer .line{display:none}
 
 html,body{overflow-x:clip}
 @media(max-width:560px){.eyebrow{letter-spacing:.2em;font-size:12px}}
+.owner-pill{position:fixed;left:16px;bottom:20px;z-index:31;display:inline-flex;align-items:center;gap:8px;background:#FFF8F3;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:14px;font-weight:500;text-decoration:none;box-shadow:0 8px 20px rgba(74,42,28,.15)}
+.owner-pill svg{width:16px;height:16px}
+.owner-pill:hover{background:var(--ink);color:var(--bg)}
+body.in-panel .owner-pill{display:none}
 </style>
 </head>
 <body>
@@ -292,7 +296,8 @@ html,body{overflow-x:clip}
   <symbol id="eyeoff" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/></symbol>
 </svg>
 
-<div id="noWa" class="no-wa" hidden>WhatsApp da loja ainda não cadastrado — a dona pode cadastrar na <a href="#painel">Área da confeiteira</a>.</div>
+<div id="noWa" class="no-wa" hidden>Só você vê este aviso: o WhatsApp da loja ainda não foi cadastrado. <a href="#painel">Cadastrar agora</a></div>
+<a href="#painel" id="ownerLink" class="owner-pill" hidden><svg><use href="#edit"/></svg>Editar site</a>
 
 <nav class="nav" id="nav">
   <div class="wrap">
@@ -303,7 +308,6 @@ html,body{overflow-x:clip}
       <a href="#" data-sec="monte">Monte seu bolo</a>
       <a href="#" data-sec="sobre">Sobre</a>
     </div>
-    <a href="#painel" class="adm-link"><svg><use href="#lock"/></svg>Área da confeiteira</a>
     <a href="#" class="btn btn-pink btn-order" data-wa><svg class="i"><use href="#wa"/></svg><span>Fazer encomenda</span></a>
   </div>
 </nav>
@@ -389,7 +393,6 @@ html,body{overflow-x:clip}
   <div class="fname script" data-store>Alexia Vitória</div>
   <div class="ftag">Confeitaria artesanal <svg class="i" style="width:16px;vertical-align:-3px"><use href="#heart"/></svg></div>
   <div class="fsinal" id="sinal"></div>
-  <a href="#painel" class="adm-link"><svg><use href="#lock"/></svg>Área da confeiteira</a>
 </footer>
 
 <a href="#" class="wa-float" data-wa aria-label="Falar no WhatsApp"><svg><use href="#wa"/></svg></a>

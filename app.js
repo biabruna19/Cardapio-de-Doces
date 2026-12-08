@@ -33,7 +33,7 @@ function renderSite() {
   $('#sobreImg').src = S.sobreImg || 'img/sobre.jpg';
   const hello = waLink(`Olá, ${S.storeName}! Vim pelo site e gostaria de fazer uma encomenda.`);
   $$('[data-wa]').forEach(a => { if (hello) { a.href = hello; a.target = '_blank'; a.rel = 'noopener'; } else { a.href = '#'; a.removeAttribute('target'); } });
-  $('#noWa').hidden = !!S.whatsapp;
+  $('#noWa').hidden = !!S.whatsapp || !authed;
 
   // remove escolhas de itens que sumiram
   const ok = id => items.some(i => i.id === id && i.active !== false && catOf(i.catId)?.active !== false);
@@ -482,6 +482,8 @@ function setAuthed(v, render = true) {
   const first = MODE === 'local' && !S.senhaHash;
   $('#loginForm').hidden = v; $('#pApp').hidden = !v; $('#logout').hidden = !v;
   $('#pTest').hidden = MODE !== 'local' || !v;
+  $('#ownerLink').hidden = !v;
+  $('#noWa').hidden = !!S.whatsapp || !v || location.hash === '#painel';
   $('#lTitle').textContent = first ? 'Criar sua senha' : 'Entrar';
   $('#lHint').textContent = MODE === 'firebase' ? 'Use o e-mail e a senha cadastrados no Firebase.' : first ? 'Primeiro acesso: crie a senha que vai proteger a Área da confeiteira.' : 'Digite a senha da confeiteira para editar o site.';
   $('#lEmailW').hidden = MODE !== 'firebase';

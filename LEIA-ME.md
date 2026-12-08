@@ -3,7 +3,7 @@
 ## O que tem no site
 
 - **O site** (para os clientes): topo com o bolo, *Nossos Produtos*, cardápio em abas, *Monte seu pedido* (calcula o valor e envia o pedido pronto para o WhatsApp), *Sobre a Confeitaria* e o botão do WhatsApp.
-- **A Área da confeiteira** (link “Área da confeiteira” no menu do topo e no rodapé, ou `seu-site/#painel`), com cadastro completo:
+- **A Área da confeiteira**, que não aparece para os clientes. A dona acessa pelo endereço **`seu-site/admin`** (salve nos favoritos). Depois do primeiro login, aparece só no aparelho dela um botão **“Editar site”**. Tem cadastro completo:
   - **Categorias:** criar (ex.: “Bolos de pote”), editar nome, foto e tipo, ocultar, mudar a ordem e excluir.
   - **Itens:** adicionar, editar (nome, descrição, preço, foto), ocultar, mudar a ordem, excluir e buscar.
   - **Loja e textos:** nome, WhatsApp, frase do topo, fotos do topo e do “Sobre”, textos e avisos.
@@ -39,7 +39,7 @@ Para atualizar o site depois, se mudar algum arquivo: no Netlify, abra **Deploys
 
 ## 3. Primeiro acesso
 
-1. Abra `seu-endereco.netlify.app/#painel` (ou toque no lápis no topo do site) e entre com o e-mail e a senha do passo 1.5.
+1. Abra `seu-site/admin` e entre com o e-mail e a senha do passo 1.5.
 2. O cardápio atual é carregado automaticamente.
 3. Vá em **Configurações** e coloque o seu **WhatsApp com DDD**.
 4. Pronto! Agora é só divulgar o link.
