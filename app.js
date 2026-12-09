@@ -711,6 +711,7 @@ function setAuthed(v, render = true) {
 const RIBBON = ['Bolos no capricho', 'Docinhos de festa', 'Encomendas pelo WhatsApp', 'Feito à mão'];
 function buildRibbon() {
   const tr = $('#track'); if (!tr) return;
+  rbW = window.innerWidth;
   const group = RIBBON.map(t => `<span>${t}</span><i>♥</i>`).join('');
   tr.style.animation = 'none';
   tr.innerHTML = group;
@@ -722,7 +723,7 @@ function buildRibbon() {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   tr.style.animation = `marq ${(w / (reduce ? 25 : 55)).toFixed(1)}s linear infinite`;
 }
-let rbT; window.addEventListener('resize', () => { clearTimeout(rbT); rbT = setTimeout(buildRibbon, 200); });
+let rbT, rbW = 0; window.addEventListener('resize', () => { if (window.innerWidth === rbW) return; clearTimeout(rbT); rbT = setTimeout(buildRibbon, 200); });
 document.fonts?.ready.then(buildRibbon);
 
 // ================= INÍCIO =================
