@@ -529,6 +529,15 @@ dialog.modal{margin:auto;position:fixed;inset:0}
 @keyframes mm{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 section.block,#inicio{scroll-margin-top:84px}
 .cta:after{display:none}
+@media(max-width:960px){
+  .burger{position:relative;display:block!important;-webkit-appearance:none;appearance:none;padding:0!important;flex:none}
+  .burger span{position:absolute!important;left:50%;top:50%;width:20px!important;height:2px!important;margin:-1px 0 0 -10px;background:#4A2A1C!important;border-radius:2px;display:block}
+  .burger span:nth-child(1){transform:translateY(-6px)}
+  .burger span:nth-child(3){transform:translateY(6px)}
+  .burger[aria-expanded=true] span:nth-child(1){transform:rotate(45deg)}
+  .burger[aria-expanded=true] span:nth-child(2){opacity:0}
+  .burger[aria-expanded=true] span:nth-child(3){transform:rotate(-45deg)}
+}
 </style>
 </head>
 <body>
