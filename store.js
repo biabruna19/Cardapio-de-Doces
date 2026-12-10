@@ -43,8 +43,8 @@ export function defaultData() {
   const categories = [
     c('massas', 'Massas', 'massa', 'img/cat-massas.jpg', 0),
     c('recheios', 'Recheios', 'recheio', 'img/cat-recheios.jpg', 1),
-    c('docinhos', 'Docinhos', 'docinho', 'img/cat-docinhos.jpg', 2),
-    c('adicionais', 'Frutas e Decoração', 'adicional', 'img/cat-frutas.jpg', 3),
+    c('adicionais', 'Frutas e Decoração', 'adicional', 'img/cat-frutas.jpg', 2),
+    c('docinhos', 'Docinhos', 'docinho', 'img/cat-docinhos.jpg', 3),
   ];
   let o = 0;
   const it = (catId, name, extra = {}) => ({ id: uid(), catId, name, desc: '', price: null, perKg: false, img: '', active: true, order: o++, ...extra });
